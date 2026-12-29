@@ -32,7 +32,7 @@ export function Header({
           <img
             src="./apple-touch-icon.png?v=2"
             alt="Chery Tiggo 7"
-            className="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0"
+            className="w-9 h-9 rounded-full object-cover ring-2 ring-[var(--border-highlight)] shadow-md shrink-0"
           />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -55,12 +55,12 @@ export function Header({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {!standalone && (
             <button
               type="button"
               onClick={onAddToHomeScreen}
-              className="w-9 h-9 rounded-xl app-card flex items-center justify-center text-blue-400 active:scale-95 transition"
+              className="w-9 h-9 rounded-full app-icon-btn flex items-center justify-center text-[var(--accent)] active:scale-95 transition"
               aria-label="Вывести иконку на экран iPhone"
               title="Вывести иконку на экран iPhone"
             >
@@ -70,19 +70,19 @@ export function Header({
           <button
             type="button"
             onClick={onToggleTheme}
-            className="w-9 h-9 rounded-xl app-card flex items-center justify-center text-[var(--text-secondary)] active:scale-95 transition"
+            className="w-9 h-9 rounded-full app-icon-btn flex items-center justify-center text-[var(--text-secondary)] active:scale-95 transition"
             aria-label="Переключить тему"
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4" />}
           </button>
           <button
             type="button"
             onClick={onRefresh}
             disabled={syncing}
-            className="w-9 h-9 rounded-xl app-card flex items-center justify-center text-[var(--text-secondary)] active:scale-95 transition disabled:opacity-50"
+            className="w-9 h-9 rounded-full app-icon-btn flex items-center justify-center text-[var(--text-secondary)] active:scale-95 transition disabled:opacity-50"
             aria-label="Синхронизировать"
           >
-            <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin text-blue-500' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin text-[var(--accent)]' : ''}`} />
           </button>
         </div>
       </div>

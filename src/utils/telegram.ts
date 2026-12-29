@@ -51,20 +51,55 @@ export function isInsideTelegram(): boolean {
   return Boolean(tg && tg.initData && tg.initData.length > 0);
 }
 
-export function initTelegramApp(): 'dark' | 'light' {
-  const tg = getTelegramWebApp();
-  if (!tg) return 'dark';
+const THEME_STORAGE_KEY = 'auto_uchet_theme_v1';
+
+export function loadSavedTheme(): 'dark' | 'light' | null {
   try {
-    tg.ready();
-    tg.expand();
-    const scheme = tg.colorScheme === 'light' ? 'light' : 'dark';
-    const bg = scheme === 'light' ? '#F2F4F8' : '#0B1120';
+    const v = localStorage.getItem(THEME_STORAGE_KEY);
+    return v === 'dark' || v === 'light' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveThemePreference(theme: 'dark' | 'light') {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function applyTelegramThemeColors(scheme: 'dark' | 'light') {
+  const tg = getTelegramWebApp();
+  if (!tg || !isInsideTelegram()) return;
+  try {
+    const bg = scheme === 'light' ? '#F2F4F8' : '#252932';
     tg.setHeaderColor?.(bg);
     tg.setBackgroundColor?.(bg);
-    return scheme;
   } catch {
-    return 'dark';
+    // ignore
   }
+}
+
+export function initTelegramApp(): 'dark' | 'light' {
+  const saved = loadSavedTheme();
+  const tg = getTelegramWebApp();
+  const inTg = isInsideTelegram();
+
+  if (tg && inTg) {
+    try {
+      tg.ready();
+      tg.expand();
+      const scheme = saved ?? (tg.colorScheme === 'light' ? 'light' : 'dark');
+      applyTelegramThemeColors(scheme);
+      return scheme;
+    } catch {
+      return saved ?? 'dark';
+    }
+  }
+
+  return saved ?? 'dark';
 }
 
 export function hapticImpact(style: 'light' | 'medium' | 'heavy' = 'light') {
@@ -106,7 +141,7 @@ export function openNativeQrScanner(onResult: (qrText: string) => void): boolean
         if (scannedText) {
           hapticNotify('success');
           onResult(scannedText);
-          return true;
+          return true; // закрывает сканер
         }
         return false;
       }

@@ -13,10 +13,16 @@ import { api, isDemoMode, isStandalonePwa, loadCachedState } from './services/ap
 import { createDemoState } from './services/mockData';
 import { AppSettings, AppState, CarProfile, CategoryId, Expense, MaintenanceItem, TabId } from './types';
 import { evaluateMaintenance } from './utils/format';
-import { initTelegramApp, triggerAddToHomeScreen } from './utils/telegram';
+import {
+  applyTelegramThemeColors,
+  initTelegramApp,
+  loadSavedTheme,
+  saveThemePreference,
+  triggerAddToHomeScreen,
+} from './utils/telegram';
 
 export default function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => loadSavedTheme() || 'dark');
   const [activeTab, setActiveTab] = useState<TabId>('dashboard');
   const [demoMode, setDemoMode] = useState<boolean>(() => isDemoMode());
   const [state, setState] = useState<AppState>(() => loadCachedState() || createDemoState());
@@ -25,11 +31,13 @@ export default function App() {
   const [testingReminder, setTestingReminder] = useState<boolean>(false);
   const [toast, setToast] = useState<{ text: string; type: 'ok' | 'err' } | null>(null);
 
+  // Модалка расхода
   const [expenseModalOpen, setExpenseModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [initialCategory, setInitialCategory] = useState<CategoryId>('fuel');
   const [autoScanQr, setAutoScanQr] = useState(false);
 
+  // Модалки ТО
   const [completingItem, setCompletingItem] = useState<MaintenanceItem | null>(null);
   const [editingMnt, setEditingMnt] = useState<MaintenanceItem | null>(null);
   const [mntModalOpen, setMntModalOpen] = useState(false);
@@ -45,6 +53,7 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Инициализация Telegram WebApp + тема
   useEffect(() => {
     const scheme = initTelegramApp();
     setTheme(scheme);
@@ -52,11 +61,15 @@ export default function App() {
 
   useEffect(() => {
     const root = document.documentElement;
-    const bg = theme === 'light' ? '#f2f4f8' : '#0b1120';
-    if (theme === 'light') root.classList.add('light');
-    else root.classList.remove('light');
+    const bg = theme === 'light' ? '#f2f4f8' : '#252932';
+    if (theme === 'light') {
+      root.classList.add('light');
+    } else {
+      root.classList.remove('light');
+    }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', bg);
+    applyTelegramThemeColors(theme);
   }, [theme]);
 
   useEffect(() => {
@@ -98,9 +111,12 @@ export default function App() {
       try {
         const next = await api.getState();
         setState(next);
-        if (!silent && !demo) showToast('Синхронизировано с Google Таблицей');
+        if (!silent && !demo) {
+          showToast('Синхронизировано с Google Таблицей');
+        }
       } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Ошибка загрузки данных', 'err');
+        const msg = err instanceof Error ? err.message : 'Ошибка загрузки данных';
+        showToast(msg, 'err');
       } finally {
         setSyncing(false);
       }
@@ -135,7 +151,10 @@ export default function App() {
     setExpenseModalOpen(true);
   };
 
-  const handleSaveExpense = async (data: Omit<Expense, 'id' | 'consumption' | 'createdAt'>, id?: string) => {
+  const handleSaveExpense = async (
+    data: Omit<Expense, 'id' | 'consumption' | 'createdAt'>,
+    id?: string
+  ) => {
     setSaving(true);
     try {
       const next = id
@@ -264,8 +283,11 @@ export default function App() {
     setHomeHintOpen(true);
   };
 
-  const defaultFuel = state.carProfile.main.fuelType || state.settings.defaultFuelType || DEFAULT_FUEL_TYPE;
-  const carTitle = [state.carProfile.main.brand, state.carProfile.main.model].filter(Boolean).join(' ');
+  const defaultFuel =
+    state.carProfile.main.fuelType || state.settings.defaultFuelType || DEFAULT_FUEL_TYPE;
+  const carTitle = [state.carProfile.main.brand, state.carProfile.main.model]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className="min-h-dvh bg-[var(--bg-primary)] text-[var(--text-primary)]">
@@ -276,7 +298,13 @@ export default function App() {
         standalone={isStandalonePwa()}
         theme={theme}
         onRefresh={() => syncFromServer(false)}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onToggleTheme={() =>
+          setTheme((t) => {
+            const next = t === 'dark' ? 'light' : 'dark';
+            saveThemePreference(next);
+            return next;
+          })
+        }
         onAddToHomeScreen={handleAddToHomeScreen}
       />
 
@@ -372,6 +400,7 @@ export default function App() {
         onDelete={handleDeleteMaintenanceItem}
       />
 
+      {/* Подсказка по добавлению на экран Домой iPhone (без Telegram) */}
       {homeHintOpen && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs p-4 overscroll-none touch-none"
@@ -388,7 +417,9 @@ export default function App() {
               </p>
             ) : !demoMode && typeof window !== 'undefined' && !window.Telegram?.WebApp?.initData ? (
               <ol className="text-xs text-[var(--text-secondary)] space-y-2 list-decimal pl-4 leading-relaxed">
-                <li>Вы уже открыли личную ссылку в Safari — ваши данные подключены!</li>
+                <li>
+                  Вы уже открыли личную ссылку в Safari — ваши данные подключены!
+                </li>
                 <li>
                   Нажмите кнопку <strong className="text-[var(--text-primary)]">«Поделиться» (↑)</strong> внизу экрана Safari.
                 </li>
@@ -428,7 +459,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setHomeHintOpen(false)}
-                className="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-semibold"
+                className="flex-1 py-2.5 rounded-xl app-btn-primary text-xs font-semibold"
               >
                 Понятно
               </button>
@@ -437,10 +468,13 @@ export default function App() {
         </div>
       )}
 
+      {/* Toast-уведомление */}
       {toast && (
         <div
           className={`fixed safe-toast-top left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-xl max-w-[90vw] text-center ${
-            toast.type === 'err' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white border border-slate-700'
+            toast.type === 'err'
+              ? 'bg-rose-600 text-white'
+              : 'app-card text-[var(--text-primary)]'
           }`}
         >
           {toast.text}

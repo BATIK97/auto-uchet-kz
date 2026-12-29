@@ -1,29 +1,112 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #0b1120;
-  --bg-card: #131c31;
-  --bg-elevated: #1b2742;
-  --bg-input: #0e1629;
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --accent: #3b82f6;
-  --accent-soft: rgba(59, 130, 246, 0.16);
+  /* Графитовый тёмный неоморфизм + изумрудно-мятный акцент */
+  --bg-primary: #252932;
+  --bg-card: #2d323d;
+  --bg-card-top: #343a47;
+  --bg-card-bottom: #282c36;
+  --bg-elevated: #343b48;
+  --bg-well: #1e222a;
+  --bg-input: #1f232c;
+  --bg-nav: rgba(33, 37, 46, 0.94);
+  --bg-sheet: #272b35;
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-highlight: rgba(255, 255, 255, 0.11);
+  --text-primary: #f3f5f9;
+  --text-secondary: #98a2b3;
+  --text-muted: #6c7688;
+  --accent: #38d996;
+  --accent-strong: #10b981;
+  --accent-soft: rgba(56, 217, 150, 0.14);
+  --accent-border: rgba(56, 217, 150, 0.45);
+  --shadow-card:
+    0 10px 24px -6px rgba(0, 0, 0, 0.44),
+    0 2px 6px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-well:
+    inset 0 2px 5px rgba(0, 0, 0, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-icon-btn:
+    0 5px 12px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --segment-active-bg: linear-gradient(180deg, #434a59 0%, #313743 100%);
+  --segment-active-text: #ffffff;
+  --segment-active-border: rgba(255, 255, 255, 0.12);
+  --segment-active-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --btn-primary-bg: linear-gradient(95deg, #0ea56f 0%, #22c985 52%, #5be4a4 100%);
+  --btn-primary-text: #ffffff;
+  --btn-primary-shadow:
+    0 8px 22px -4px rgba(34, 209, 144, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  --hero-bg:
+    radial-gradient(circle at 92% 8%, rgba(56, 217, 150, 0.16), transparent 52%),
+    linear-gradient(145deg, #3c4352 0%, #2e3340 52%, #242832 100%);
+  --hero-border: rgba(255, 255, 255, 0.11);
+  --hero-shadow:
+    0 16px 32px -8px rgba(0, 0, 0, 0.50),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --hero-muted: #a3adbe;
+  --hero-subtle: #7f899c;
+  --hero-accent: #38d996;
+  --hero-divider: rgba(255, 255, 255, 0.08);
+  --passport-bg:
+    radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.09), transparent 46%),
+    radial-gradient(circle at 92% 90%, rgba(56, 217, 150, 0.12), transparent 50%),
+    linear-gradient(145deg, #434b5b 0%, #303643 52%, #242933 100%);
+  --bar-bg: linear-gradient(180deg, #63e6ab 0%, #10b981 100%);
+  --chart-line: #38d996;
+  --chart-area: #38d996;
+  --sheet-shadow: 0 -14px 36px rgba(0, 0, 0, 0.52);
+  --nav-shadow: 0 -8px 24px rgba(0, 0, 0, 0.36);
+  color-scheme: dark;
 }
 
 html.light {
   --bg-primary: #f2f4f8;
   --bg-card: #ffffff;
+  --bg-card-top: #ffffff;
+  --bg-card-bottom: #ffffff;
   --bg-elevated: #eef2f7;
+  --bg-well: #e9eef5;
   --bg-input: #f8fafc;
-  --border-subtle: rgba(15, 23, 42, 0.09);
+  --bg-nav: rgba(255, 255, 255, 0.94);
+  --bg-sheet: #ffffff;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-highlight: rgba(15, 23, 42, 0.09);
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #94a3b8;
   --accent: #2563eb;
+  --accent-strong: #1d4ed8;
   --accent-soft: rgba(37, 99, 235, 0.12);
+  --accent-border: rgba(37, 99, 235, 0.45);
+  --shadow-card: 0 2px 10px -2px rgba(15, 23, 42, 0.06);
+  --shadow-well: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-icon-btn: 0 2px 6px rgba(15, 23, 42, 0.06);
+  --segment-active-bg: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  --segment-active-text: #ffffff;
+  --segment-active-border: transparent;
+  --segment-active-shadow: 0 3px 10px rgba(37, 99, 235, 0.30);
+  --btn-primary-bg: linear-gradient(95deg, #2563eb 0%, #3b82f6 100%);
+  --btn-primary-text: #ffffff;
+  --btn-primary-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.35);
+  --hero-bg: linear-gradient(135deg, #2563eb 0%, #1d4ed8 52%, #3730a3 100%);
+  --hero-border: rgba(255, 255, 255, 0.14);
+  --hero-shadow: 0 12px 26px -6px rgba(30, 58, 138, 0.28);
+  --hero-muted: rgba(219, 234, 254, 0.85);
+  --hero-subtle: rgba(219, 234, 254, 0.68);
+  --hero-accent: #ffffff;
+  --hero-divider: rgba(255, 255, 255, 0.16);
+  --passport-bg: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  --bar-bg: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+  --chart-line: #10b981;
+  --chart-area: #10b981;
+  --sheet-shadow: 0 -10px 30px rgba(15, 23, 42, 0.12);
+  --nav-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  color-scheme: light;
 }
 
 * {
@@ -47,13 +130,79 @@ body {
 }
 
 .app-card {
-  background-color: var(--bg-card);
+  background: linear-gradient(145deg, var(--bg-card-top), var(--bg-card-bottom));
   border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.app-well {
+  background-color: var(--bg-well);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-well);
+}
+
+.app-icon-btn {
+  background: linear-gradient(145deg, var(--bg-card-top), var(--bg-card-bottom));
+  border: 1px solid var(--border-highlight);
+  box-shadow: var(--shadow-icon-btn);
+}
+
+.app-segment-active {
+  background: var(--segment-active-bg);
+  color: var(--segment-active-text);
+  border: 1px solid var(--segment-active-border);
+  box-shadow: var(--segment-active-shadow);
+}
+
+.app-btn-primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  box-shadow: var(--btn-primary-shadow);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.app-pill-accent {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+
+.app-hero-card {
+  background: var(--hero-bg);
+  border: 1px solid var(--hero-border);
+  box-shadow: var(--hero-shadow);
+}
+
+.app-passport-card {
+  background: var(--passport-bg);
+  border: 1px solid var(--hero-border);
+  box-shadow: var(--hero-shadow);
+}
+
+.app-sheet {
+  background-color: var(--bg-sheet);
+  border-top: 1px solid var(--border-highlight);
+  box-shadow: var(--sheet-shadow);
+}
+
+.app-nav {
+  background-color: var(--bg-nav);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: var(--nav-shadow);
+}
+
+.app-grabber {
+  width: 36px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--border-highlight);
+  margin: 0 auto 10px;
 }
 
 .app-input {
   background-color: var(--bg-input);
   border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-well);
   color: var(--text-primary);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
@@ -61,7 +210,7 @@ body {
 .app-input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: var(--shadow-well), 0 0 0 3px var(--accent-soft);
 }
 
 input[type="date"] {
@@ -71,6 +220,20 @@ input[type="date"] {
   max-width: 100%;
   width: 100%;
   display: block;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+button:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .no-scrollbar::-webkit-scrollbar {

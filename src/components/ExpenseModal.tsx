@@ -246,7 +246,7 @@ export function ExpenseModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs">
-      <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-[var(--bg-card)] rounded-t-3xl sm:rounded-3xl border-t sm:border border-[var(--border-subtle)] p-4 pb-6 sheet-enter">
+      <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto bg-[var(--bg-card)] rounded-t-3xl sm:rounded-3xl border-t sm:border border-[var(--border-subtle)] p-4 safe-modal-pb sheet-enter">
         <div className="flex items-center justify-between gap-2 mb-3">
           <h2 className="text-base font-bold">{editingExpense ? 'Редактировать расход' : 'Новый расход'}</h2>
           <div className="flex items-center gap-1.5">

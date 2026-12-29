@@ -49,9 +49,9 @@ export function BottomNav({
           type="button"
           onClick={handleAdd}
           aria-label="Добавить расход"
-          className="mx-1 -mt-5 w-13 h-13 rounded-2xl bg-gradient-to-tr from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-600/35 flex items-center justify-center active:scale-92 transition shrink-0"
+          className="mx-1 -mt-4 w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-600/35 ring-4 ring-[var(--bg-card)] flex items-center justify-center active:scale-92 transition shrink-0"
         >
-          <Plus className="w-7 h-7 stroke-[2.5]" />
+          <Plus className="w-6 h-6 stroke-[2.5]" />
         </button>
 
         <button type="button" onClick={() => handleTab('maintenance')} className={tabClass('maintenance')}>

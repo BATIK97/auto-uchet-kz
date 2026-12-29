@@ -52,8 +52,11 @@ export default function App() {
 
   useEffect(() => {
     const root = document.documentElement;
+    const bg = theme === 'light' ? '#f2f4f8' : '#0b1120';
     if (theme === 'light') root.classList.add('light');
     else root.classList.remove('light');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', bg);
   }, [theme]);
 
   const syncFromServer = useCallback(
@@ -239,6 +242,7 @@ export default function App() {
         car={state.carProfile.main}
         syncing={syncing}
         demoMode={demoMode}
+        standalone={isStandalonePwa()}
         theme={theme}
         onRefresh={() => syncFromServer(false)}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -403,7 +407,7 @@ export default function App() {
 
       {toast && (
         <div
-          className={`fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-xl max-w-[90vw] text-center ${
+          className={`fixed safe-toast-top left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-xl max-w-[90vw] text-center ${
             toast.type === 'err' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white border border-slate-700'
           }`}
         >

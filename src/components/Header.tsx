@@ -6,6 +6,7 @@ interface HeaderProps {
   car: CarProfileMain;
   syncing: boolean;
   demoMode: boolean;
+  standalone: boolean;
   theme: 'dark' | 'light';
   onRefresh: () => void;
   onToggleTheme: () => void;
@@ -16,6 +17,7 @@ export function Header({
   car,
   syncing,
   demoMode,
+  standalone,
   theme,
   onRefresh,
   onToggleTheme,
@@ -24,7 +26,7 @@ export function Header({
   const title = [car.brand, car.model].filter(Boolean).join(' ') || 'АвтоУчёт KZ';
 
   return (
-    <header className="sticky top-0 z-30 backdrop-blur-xl bg-[var(--bg-primary)]/85 border-b border-[var(--border-subtle)] px-4 pt-3 pb-2.5">
+    <header className="sticky top-0 z-30 backdrop-blur-xl bg-[var(--bg-primary)]/90 border-b border-[var(--border-subtle)] px-4 safe-header-pt pb-2.5">
       <div className="max-w-lg mx-auto flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-blue-600/20 text-blue-500 flex items-center justify-center shrink-0">
@@ -52,15 +54,17 @@ export function Header({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={onAddToHomeScreen}
-            className="w-9 h-9 rounded-xl app-card flex items-center justify-center text-blue-400 active:scale-95 transition"
-            aria-label="Вывести иконку на экран iPhone"
-            title="Вывести иконку на экран iPhone"
-          >
-            <Smartphone className="w-4 h-4" />
-          </button>
+          {!standalone && (
+            <button
+              type="button"
+              onClick={onAddToHomeScreen}
+              className="w-9 h-9 rounded-xl app-card flex items-center justify-center text-blue-400 active:scale-95 transition"
+              aria-label="Вывести иконку на экран iPhone"
+              title="Вывести иконку на экран iPhone"
+            >
+              <Smartphone className="w-4 h-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleTheme}

@@ -95,8 +95,8 @@ export function WebQrScannerModal({ open, onClose, onDetected }: WebQrScannerMod
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/90 flex flex-col justify-between p-4 safe-nav-pb">
-      <div className="flex items-center justify-between text-white pt-2">
+    <div className="fixed inset-0 z-[60] bg-black/90 flex flex-col justify-between px-4 safe-header-pt safe-nav-pb">
+      <div className="flex items-center justify-between text-white">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <Camera className="w-4.5 h-4.5 text-blue-400" />
           Сканер чека ОФД РК

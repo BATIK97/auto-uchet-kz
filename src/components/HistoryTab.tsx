@@ -3,7 +3,13 @@ import { Download, ExternalLink, ReceiptText, Search, Tag } from 'lucide-react';
 import { CATEGORIES, CATEGORY_MAP } from '../constants/categories';
 import { CategoryId, Expense } from '../types';
 import { exportExpensesToCsv } from '../utils/exportCsv';
-import { formatDateRu, formatKm, formatMonthTitle, formatNumber, formatTenge } from '../utils/format';
+import {
+  formatDateRu,
+  formatKm,
+  formatMonthTitle,
+  formatNumber,
+  formatTenge,
+} from '../utils/format';
 import { hapticSelection, openExternalUrl } from '../utils/telegram';
 import { CategoryIcon } from './CategoryIcon';
 
@@ -22,7 +28,14 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
     return expenses.filter((e) => {
       if (catFilter !== 'all' && e.category !== catFilter) return false;
       if (!q) return true;
-      const haystack = [e.title, e.vendor, e.partNumber, e.comment, e.fuelType, CATEGORY_MAP[e.category]?.label]
+      const haystack = [
+        e.title,
+        e.vendor,
+        e.partNumber,
+        e.comment,
+        e.fuelType,
+        CATEGORY_MAP[e.category]?.label,
+      ]
         .join(' ')
         .toLowerCase();
       return haystack.includes(q);
@@ -31,6 +44,7 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
 
   const filteredTotal = useMemo(() => filtered.reduce((s, e) => s + e.amount, 0), [filtered]);
 
+  // Группировка по месяцам (YYYY-MM)
   const grouped = useMemo(() => {
     const groups: { ym: string; total: number; items: Expense[] }[] = [];
     const map = new Map<string, { ym: string; total: number; items: Expense[] }>();
@@ -50,6 +64,7 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
 
   return (
     <div className="space-y-3.5">
+      {/* Поиск и экспорт */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -73,6 +88,7 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
         </button>
       </div>
 
+      {/* Фильтр по категориям */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <button
           type="button"
@@ -80,8 +96,10 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
             hapticSelection();
             setCatFilter('all');
           }}
-          className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${
-            catFilter === 'all' ? 'bg-blue-600 text-white' : 'app-card text-[var(--text-secondary)]'
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${
+            catFilter === 'all'
+              ? 'app-segment-active'
+              : 'app-card text-[var(--text-secondary)]'
           }`}
         >
           Все ({expenses.length})
@@ -94,8 +112,10 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
               hapticSelection();
               setCatFilter(c.id);
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition flex items-center gap-1.5 ${
-              catFilter === c.id ? 'bg-blue-600 text-white' : 'app-card text-[var(--text-secondary)]'
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition flex items-center gap-1.5 ${
+              catFilter === c.id
+                ? 'app-segment-active'
+                : 'app-card text-[var(--text-secondary)]'
             }`}
           >
             <CategoryIcon category={c.id} className="w-3.5 h-3.5" />
@@ -104,18 +124,24 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
         ))}
       </div>
 
+      {/* Итоговая строка фильтра */}
       {(search || catFilter !== 'all') && (
         <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] px-1 tabular-nums">
           <span>Найдено: {filtered.length}</span>
-          <span className="font-semibold text-[var(--text-primary)]">Итого: {formatTenge(filteredTotal)}</span>
+          <span className="font-semibold text-[var(--text-primary)]">
+            Итого: {formatTenge(filteredTotal)}
+          </span>
         </div>
       )}
 
+      {/* Лента расходов */}
       {grouped.length === 0 ? (
         <div className="app-card rounded-2xl p-8 text-center">
           <ReceiptText className="w-10 h-10 text-[var(--text-muted)] mx-auto mb-2" />
           <p className="text-sm font-medium">Записей не найдено</p>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">Нажмите «+» внизу экрана, чтобы добавить первый расход</p>
+          <p className="text-xs text-[var(--text-secondary)] mt-1">
+            Нажмите «+» внизу экрана, чтобы добавить первый расход
+          </p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -143,36 +169,46 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
                       className="p-3.5 flex items-start justify-between gap-3 active:bg-[var(--bg-elevated)] transition cursor-pointer"
                     >
                       <div className="flex items-start gap-3 min-w-0">
-                        <div className={`w-10 h-10 rounded-xl ${cat.bgClass} ${cat.textClass} flex items-center justify-center shrink-0 mt-0.5`}>
-                          <CategoryIcon category={e.category} className="w-5 h-5" />
+                        <div
+                          className={`w-10 h-10 rounded-full app-well ${cat.textClass} flex items-center justify-center shrink-0 mt-0.5`}
+                        >
+                          <CategoryIcon category={e.category} className="w-4.5 h-4.5" />
                         </div>
 
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold leading-snug break-words">{e.title || cat.label}</div>
+                          <div className="text-sm font-semibold leading-snug break-words">
+                            {e.title || cat.label}
+                          </div>
+
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--text-secondary)] mt-0.5 tabular-nums">
                             <span>{formatDateRu(e.date)}</span>
                             {e.vendor && <span>• {e.vendor}</span>}
                             {e.odometer > 0 && <span>• {formatKm(e.odometer)}</span>}
                           </div>
 
+                          {/* Топливные детали */}
                           {e.category === 'fuel' && (e.liters > 0 || e.fuelType) && (
                             <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                               {e.fuelType && (
-                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-500/15 text-blue-400">
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md app-pill-accent">
                                   {e.fuelType}
                                 </span>
                               )}
                               {e.liters > 0 && (
                                 <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[var(--bg-elevated)] text-[var(--text-secondary)] tabular-nums">
-                                  {formatNumber(e.liters, 1)} л{e.pricePerLiter > 0 ? ` × ${e.pricePerLiter} ₸` : ''}
+                                  {formatNumber(e.liters, 1)} л
+                                  {e.pricePerLiter > 0 ? ` × ${e.pricePerLiter} ₸` : ''}
                                 </span>
                               )}
                               {e.fullTank && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">Полный</span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">
+                                  Полный
+                                </span>
                               )}
                             </div>
                           )}
 
+                          {/* Артикул детали */}
                           {e.partNumber && (
                             <div className="inline-flex items-center gap-1 mt-1.5 text-[11px] px-2 py-0.5 rounded-md bg-violet-500/12 text-violet-300 font-mono">
                               <Tag className="w-3 h-3" />
@@ -181,7 +217,9 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
                           )}
 
                           {e.comment && (
-                            <p className="text-[11px] text-[var(--text-secondary)] mt-1 line-clamp-2">{e.comment}</p>
+                            <p className="text-[11px] text-[var(--text-secondary)] mt-1 line-clamp-2">
+                              {e.comment}
+                            </p>
                           )}
 
                           {e.receiptUrl && (
@@ -191,7 +229,7 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
                                 ev.stopPropagation();
                                 openExternalUrl(e.receiptUrl);
                               }}
-                              className="inline-flex items-center gap-1 mt-1.5 text-[11px] font-medium text-blue-400 hover:underline"
+                              className="inline-flex items-center gap-1 mt-1.5 text-[11px] font-medium text-[var(--accent)] hover:underline"
                             >
                               <ExternalLink className="w-3 h-3" />
                               Электронный чек ОФД

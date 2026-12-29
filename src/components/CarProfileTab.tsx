@@ -1,5 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Bell, CarFront, Check, Copy, Database, Fuel, Plus, Save, Smartphone, Trash2 } from 'lucide-react';
+import {
+  Bell,
+  CarFront,
+  Check,
+  Copy,
+  Database,
+  Fuel,
+  Plus,
+  Save,
+  Smartphone,
+  Trash2,
+} from 'lucide-react';
 import { FUEL_TYPES, SPEC_PRESETS } from '../constants/categories';
 import { AppSettings, CarProfile, CarSpecItem } from '../types';
 import {
@@ -108,7 +119,7 @@ export function CarProfileTab({
       setCopiedField(field);
       setTimeout(() => setCopiedField(null), 1800);
     } catch {
-      // ignore
+      // ignore clipboard errors
     }
   };
 
@@ -128,10 +139,11 @@ export function CarProfileTab({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/60 text-white p-4">
+      {/* Визитка автомобиля (KZ номер) */}
+      <section className="rounded-3xl app-passport-card text-white p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-blue-400 text-xs font-semibold">
+            <div className="flex items-center gap-2 text-[var(--hero-accent)] text-xs font-semibold">
               <CarFront className="w-4 h-4" />
               Паспорт автомобиля
             </div>
@@ -147,8 +159,12 @@ export function CarProfileTab({
 
           {main.plate && (
             <div className="shrink-0 bg-white text-slate-950 rounded-lg border-2 border-slate-900 px-2 py-1 flex items-center gap-1.5 shadow-sm">
-              <span className="text-[9px] font-black text-sky-600 leading-none border-r border-slate-300 pr-1">KZ</span>
-              <span className="text-xs font-extrabold tracking-wider font-mono uppercase">{main.plate}</span>
+              <span className="text-[9px] font-black text-sky-600 leading-none border-r border-slate-300 pr-1">
+                KZ
+              </span>
+              <span className="text-xs font-extrabold tracking-wider font-mono uppercase">
+                {main.plate}
+              </span>
             </div>
           )}
         </div>
@@ -159,10 +175,10 @@ export function CarProfileTab({
               <button
                 type="button"
                 onClick={() => handleCopyVin('vin', main.vin)}
-                className="w-full bg-white/8 hover:bg-white/12 rounded-xl px-3 py-2 flex items-center justify-between text-xs font-mono transition"
+                className="w-full bg-black/20 hover:bg-black/30 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between text-xs font-mono transition"
               >
                 <span className="truncate text-slate-200">VIN KZ: {main.vin}</span>
-                <span className="flex items-center gap-1 text-blue-300 shrink-0 ml-2 font-sans">
+                <span className="flex items-center gap-1 text-[var(--hero-accent)] shrink-0 ml-2 font-sans">
                   {copiedField === 'vin' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedField === 'vin' ? 'Скопировано' : 'Копировать'}
                 </span>
@@ -172,10 +188,10 @@ export function CarProfileTab({
               <button
                 type="button"
                 onClick={() => handleCopyVin('vinCn', main.vinCn)}
-                className="w-full bg-white/8 hover:bg-white/12 rounded-xl px-3 py-2 flex items-center justify-between text-xs font-mono transition"
+                className="w-full bg-black/20 hover:bg-black/30 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between text-xs font-mono transition"
               >
                 <span className="truncate text-slate-200">VIN CN: {main.vinCn}</span>
-                <span className="flex items-center gap-1 text-blue-300 shrink-0 ml-2 font-sans">
+                <span className="flex items-center gap-1 text-[var(--hero-accent)] shrink-0 ml-2 font-sans">
                   {copiedField === 'vinCn' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedField === 'vinCn' ? 'Скопировано' : 'Копировать'}
                 </span>
@@ -185,47 +201,111 @@ export function CarProfileTab({
         )}
       </section>
 
+      {/* Основные характеристики */}
       <section className="app-card rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold">Основные сведения</h3>
-          {dirty && <span className="text-[11px] font-medium text-amber-400">Есть несохранённые правки</span>}
+          {dirty && (
+            <span className="text-[11px] font-medium text-amber-400">Есть несохранённые правки</span>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
           <Field label="Марка">
-            <input type="text" value={main.brand} onChange={(e) => updateMainField('brand', e.target.value)} placeholder="Toyota" className="w-full app-input rounded-xl px-3 py-2 text-sm" />
+            <input
+              type="text"
+              value={main.brand}
+              onChange={(e) => updateMainField('brand', e.target.value)}
+              placeholder="Toyota"
+              className="w-full app-input rounded-xl px-3 py-2 text-sm"
+            />
           </Field>
           <Field label="Модель">
-            <input type="text" value={main.model} onChange={(e) => updateMainField('model', e.target.value)} placeholder="Camry 70" className="w-full app-input rounded-xl px-3 py-2 text-sm" />
+            <input
+              type="text"
+              value={main.model}
+              onChange={(e) => updateMainField('model', e.target.value)}
+              placeholder="Camry 70"
+              className="w-full app-input rounded-xl px-3 py-2 text-sm"
+            />
           </Field>
           <Field label="Год выпуска">
-            <input type="text" inputMode="numeric" value={main.year} onChange={(e) => updateMainField('year', e.target.value)} placeholder="2020" className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+            <input
+              type="text"
+              inputMode="numeric"
+              value={main.year}
+              onChange={(e) => updateMainField('year', e.target.value)}
+              placeholder="2020"
+              className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums"
+            />
           </Field>
           <Field label="Госномер (РК)">
-            <input type="text" value={main.plate} onChange={(e) => updateMainField('plate', e.target.value.toUpperCase())} placeholder="123 ABC 02" className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono" />
+            <input
+              type="text"
+              value={main.plate}
+              onChange={(e) => updateMainField('plate', e.target.value.toUpperCase())}
+              placeholder="123 ABC 02"
+              className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono"
+            />
           </Field>
         </div>
 
         <Field label="VIN (Казахстан)">
-          <input type="text" value={main.vin || ''} onChange={(e) => updateMainField('vin', e.target.value.toUpperCase())} placeholder="Для СРТС, ОГПО, налогов" className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono" />
+          <input
+            type="text"
+            value={main.vin || ''}
+            onChange={(e) => updateMainField('vin', e.target.value.toUpperCase())}
+            placeholder="Для СРТС, ОГПО, налогов"
+            className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono"
+          />
         </Field>
 
         <Field label="VIN (Китай)">
-          <input type="text" value={main.vinCn || ''} onChange={(e) => updateMainField('vinCn', e.target.value.toUpperCase())} placeholder="LVV... (заводской для запчастей)" className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono" />
+          <input
+            type="text"
+            value={main.vinCn || ''}
+            onChange={(e) => updateMainField('vinCn', e.target.value.toUpperCase())}
+            placeholder="LVV... (заводской для запчастей)"
+            className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono"
+          />
         </Field>
 
         <div className="grid grid-cols-2 gap-2.5">
           <Field label="Двигатель">
-            <input type="text" value={main.engine} onChange={(e) => updateMainField('engine', e.target.value)} placeholder="2.5 л / 2AR-FE" className="w-full app-input rounded-xl px-3 py-2 text-sm" />
+            <input
+              type="text"
+              value={main.engine}
+              onChange={(e) => updateMainField('engine', e.target.value)}
+              placeholder="2.5 л / 2AR-FE"
+              className="w-full app-input rounded-xl px-3 py-2 text-sm"
+            />
           </Field>
           <Field label="КПП">
-            <input type="text" value={main.transmission} onChange={(e) => updateMainField('transmission', e.target.value)} placeholder="АКПП 6 ст." className="w-full app-input rounded-xl px-3 py-2 text-sm" />
+            <input
+              type="text"
+              value={main.transmission}
+              onChange={(e) => updateMainField('transmission', e.target.value)}
+              placeholder="АКПП 6 ст."
+              className="w-full app-input rounded-xl px-3 py-2 text-sm"
+            />
           </Field>
           <Field label="Текущий пробег (км)">
-            <input type="number" inputMode="numeric" value={main.odometer || ''} onChange={(e) => updateMainField('odometer', Math.max(0, Number(e.target.value) || 0))} placeholder="145000" className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+            <input
+              type="number"
+              inputMode="numeric"
+              value={main.odometer || ''}
+              onChange={(e) => updateMainField('odometer', Math.max(0, Number(e.target.value) || 0))}
+              placeholder="145000"
+              className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums"
+            />
           </Field>
           <Field label="Дата покупки">
-            <input type="date" value={main.purchaseDate} onChange={(e) => updateMainField('purchaseDate', e.target.value)} className="w-full min-w-0 max-w-full appearance-none app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+            <input
+              type="date"
+              value={main.purchaseDate}
+              onChange={(e) => updateMainField('purchaseDate', e.target.value)}
+              className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums"
+            />
           </Field>
         </div>
 
@@ -236,8 +316,10 @@ export function CarProfileTab({
                 key={ft}
                 type="button"
                 onClick={() => updateMainField('fuelType', ft)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                  main.fuelType === ft ? 'bg-blue-600 text-white' : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                  main.fuelType === ft
+                    ? 'app-pill-accent'
+                    : 'app-well text-[var(--text-secondary)]'
                 }`}
               >
                 {ft}
@@ -247,12 +329,15 @@ export function CarProfileTab({
         </Field>
       </section>
 
+      {/* Свободный технический справочник (дополняемый пользователем) */}
       <section className="app-card rounded-2xl p-4 space-y-3">
-        <div>
-          <h3 className="text-sm font-semibold">Технические данные и артикулы</h3>
-          <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
-            Заполняйте и добавляйте любые параметры — масла, шины, фильтры, лампы
-          </p>
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-semibold">Технические данные и артикулы</h3>
+            <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+              Заполняйте и добавляйте любые параметры — масла, шины, фильтры, лампы
+            </p>
+          </div>
         </div>
 
         <div className="space-y-2.5">
@@ -266,7 +351,12 @@ export function CarProfileTab({
                   placeholder="Название параметра"
                   className="flex-1 bg-transparent text-xs font-semibold text-[var(--text-secondary)] focus:text-[var(--text-primary)] focus:outline-none"
                 />
-                <button type="button" onClick={() => removeSpec(sp.id)} className="text-[var(--text-muted)] hover:text-rose-400 p-1" aria-label="Удалить параметр">
+                <button
+                  type="button"
+                  onClick={() => removeSpec(sp.id)}
+                  className="text-[var(--text-muted)] hover:text-rose-400 p-1"
+                  aria-label="Удалить параметр"
+                >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -281,10 +371,15 @@ export function CarProfileTab({
           ))}
         </div>
 
+        {/* Добавление нового параметра */}
         <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[var(--text-secondary)]">Добавить своё поле</span>
-            <button type="button" onClick={() => setShowPresets((v) => !v)} className="text-xs font-semibold text-blue-400">
+            <button
+              type="button"
+              onClick={() => setShowPresets((v) => !v)}
+              className="text-xs font-semibold text-[var(--accent)]"
+            >
               {showPresets ? 'Скрыть шаблоны' : 'Выбрать из шаблонов'}
             </button>
           </div>
@@ -292,7 +387,12 @@ export function CarProfileTab({
           {showPresets && (
             <div className="flex flex-wrap gap-1.5 pb-1">
               {SPEC_PRESETS.filter((p) => !specs.some((s) => s.label === p)).map((preset) => (
-                <button key={preset} type="button" onClick={() => addSpec(preset)} className="text-[11px] px-2.5 py-1 rounded-lg bg-blue-600/12 text-blue-400 hover:bg-blue-600/20 transition">
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => addSpec(preset)}
+                  className="text-[11px] px-2.5 py-1 rounded-full app-pill-accent transition"
+                >
                   + {preset}
                 </button>
               ))}
@@ -300,10 +400,27 @@ export function CarProfileTab({
           )}
 
           <div className="grid grid-cols-1 gap-2">
-            <input type="text" value={newSpecLabel} onChange={(e) => setNewSpecLabel(e.target.value)} placeholder="Название (напр. Масло в редуктор / Номер ключа)" className="w-full app-input rounded-xl px-3 py-2 text-sm" />
+            <input
+              type="text"
+              value={newSpecLabel}
+              onChange={(e) => setNewSpecLabel(e.target.value)}
+              placeholder="Название (напр. Масло в редуктор / Номер ключа)"
+              className="w-full app-input rounded-xl px-3 py-2 text-sm"
+            />
             <div className="flex gap-2">
-              <input type="text" value={newSpecValue} onChange={(e) => setNewSpecValue(e.target.value)} placeholder="Значение" className="flex-1 app-input rounded-xl px-3 py-2 text-sm" />
-              <button type="button" onClick={() => addSpec()} disabled={!newSpecLabel.trim()} className="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold flex items-center gap-1 active:scale-95 transition disabled:opacity-40 shrink-0">
+              <input
+                type="text"
+                value={newSpecValue}
+                onChange={(e) => setNewSpecValue(e.target.value)}
+                placeholder="Значение"
+                className="flex-1 app-input rounded-xl px-3 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => addSpec()}
+                disabled={!newSpecLabel.trim()}
+                className="px-3.5 py-2 rounded-xl app-btn-primary text-xs font-semibold flex items-center gap-1 active:scale-95 transition disabled:opacity-40 shrink-0"
+              >
                 <Plus className="w-4 h-4" />
                 Добавить
               </button>
@@ -312,22 +429,26 @@ export function CarProfileTab({
         </div>
       </section>
 
+      {/* Кнопка сохранения паспорта */}
       <button
         type="button"
         onClick={handleSave}
         disabled={saving || !dirty}
         className={`w-full py-3.5 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2 transition active:scale-[0.99] ${
-          dirty ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/25' : 'app-card text-[var(--text-secondary)] opacity-60'
+          dirty
+            ? 'app-btn-primary'
+            : 'app-card text-[var(--text-secondary)] opacity-60'
         }`}
       >
         <Save className="w-4 h-4" />
         {saving ? 'Сохранение в Google Таблицу...' : dirty ? 'Сохранить изменения паспорта' : 'Все данные сохранены'}
       </button>
 
+      {/* Иконка на главный экран iPhone */}
       <section className="app-card rounded-2xl p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Smartphone className="w-4 h-4 text-blue-400" />
+            <Smartphone className="w-4 h-4 text-[var(--accent)]" />
             <h3 className="text-sm font-semibold">Отдельная иконка на iPhone</h3>
           </div>
           {standalone && (
@@ -348,7 +469,7 @@ export function CarProfileTab({
             <button
               type="button"
               onClick={onAddToHomeScreen}
-              className="w-full py-2.5 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 text-blue-400 text-xs font-semibold flex items-center justify-center gap-2 active:scale-[0.99] transition"
+              className="w-full py-2.5 rounded-xl app-pill-accent text-xs font-semibold flex items-center justify-center gap-2 active:scale-[0.99] transition"
             >
               <Smartphone className="w-4 h-4" />
               Как вывести иконку без Telegram
@@ -357,9 +478,10 @@ export function CarProfileTab({
         )}
       </section>
 
+      {/* Общие настройки топлива */}
       <section className="app-card rounded-2xl p-4 space-y-3">
         <h3 className="text-sm font-semibold flex items-center gap-2">
-          <Fuel className="w-4 h-4 text-blue-400" />
+          <Fuel className="w-4 h-4 text-[var(--accent)]" />
           Общие настройки топлива
         </h3>
         <p className="text-[11px] text-[var(--text-secondary)]">
@@ -390,16 +512,17 @@ export function CarProfileTab({
               await onSaveSettings({ defaultFuelPrice: Math.round(p * 100) / 100 });
               hapticNotify('success');
             }}
-            className="h-[38px] px-4 rounded-xl bg-blue-600 text-white text-xs font-semibold active:scale-95 transition disabled:opacity-40 shrink-0"
+            className="h-[38px] px-4 rounded-xl app-btn-primary text-xs font-semibold active:scale-95 transition disabled:opacity-40 shrink-0"
           >
             Сохранить
           </button>
         </div>
       </section>
 
+      {/* Настройки уведомлений и подключения */}
       <section className="app-card rounded-2xl p-4 space-y-3">
         <h3 className="text-sm font-semibold flex items-center gap-2">
-          <Bell className="w-4 h-4 text-blue-400" />
+          <Bell className="w-4 h-4 text-[var(--accent)]" />
           Настройки уведомлений
         </h3>
 
@@ -414,18 +537,27 @@ export function CarProfileTab({
             type="checkbox"
             checked={Boolean(settings.weeklyDigestAlways)}
             onChange={(e) => onSaveSettings({ weeklyDigestAlways: e.target.checked })}
-            className="w-5 h-5 accent-blue-600 shrink-0"
+            className="w-5 h-5 accent-[var(--accent-strong)] shrink-0"
           />
         </label>
       </section>
 
+      {/* Блок подключения Google Apps Script */}
       <section className="app-card rounded-2xl p-4 space-y-2.5">
-        <button type="button" onClick={() => setShowConnection((v) => !v)} className="w-full flex items-center justify-between text-left">
+        <button
+          type="button"
+          onClick={() => setShowConnection((v) => !v)}
+          className="w-full flex items-center justify-between text-left"
+        >
           <div className="flex items-center gap-2">
             <Database className="w-4 h-4 text-emerald-400" />
             <span className="text-sm font-semibold">Google Таблица (API)</span>
           </div>
-          <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${demoMode ? 'bg-amber-500/15 text-amber-400' : 'bg-emerald-500/15 text-emerald-400'}`}>
+          <span
+            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+              demoMode ? 'bg-amber-500/15 text-amber-400' : 'bg-emerald-500/15 text-emerald-400'
+            }`}
+          >
             {demoMode ? 'Демо-режим' : 'Подключено'}
           </span>
         </button>
@@ -445,11 +577,27 @@ export function CarProfileTab({
             <details className="text-[11px] text-[var(--text-secondary)]">
               <summary className="cursor-pointer select-none py-1">Ручные поля (URL и ключ)</summary>
               <div className="space-y-2 pt-2">
-                <input type="url" value={apiUrlInput} onChange={(e) => setApiUrlInput(e.target.value)} placeholder="https://script.google.com/macros/s/.../exec" className="w-full app-input rounded-xl px-3 py-2 text-xs font-mono" />
-                <input type="password" value={accessKeyInput} onChange={(e) => setAccessKeyInput(e.target.value)} placeholder="Ключ доступа (32 символа)" className="w-full app-input rounded-xl px-3 py-2 text-xs font-mono" />
+                <input
+                  type="url"
+                  value={apiUrlInput}
+                  onChange={(e) => setApiUrlInput(e.target.value)}
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  className="w-full app-input rounded-xl px-3 py-2 text-xs font-mono"
+                />
+                <input
+                  type="password"
+                  value={accessKeyInput}
+                  onChange={(e) => setAccessKeyInput(e.target.value)}
+                  placeholder="Ключ доступа (32 символа)"
+                  className="w-full app-input rounded-xl px-3 py-2 text-xs font-mono"
+                />
               </div>
             </details>
-            <button type="button" onClick={handleSaveApiUrl} className="w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold transition">
+            <button
+              type="button"
+              onClick={handleSaveApiUrl}
+              className="w-full py-2.5 rounded-xl app-btn-primary text-xs font-semibold transition"
+            >
               Подключить Google Таблицу
             </button>
           </div>

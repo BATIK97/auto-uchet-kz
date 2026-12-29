@@ -9,7 +9,7 @@ import { HistoryTab } from './components/HistoryTab';
 import { MaintenanceItemModal } from './components/MaintenanceItemModal';
 import { MaintenanceTab } from './components/MaintenanceTab';
 import { DEFAULT_FUEL_TYPE } from './constants/categories';
-import { api, isDemoMode, loadCachedState } from './services/api';
+import { api, isDemoMode, isStandalonePwa, loadCachedState } from './services/api';
 import { createDemoState } from './services/mockData';
 import { AppSettings, AppState, CarProfile, CategoryId, Expense, MaintenanceItem, TabId } from './types';
 import { evaluateMaintenance } from './utils/format';
@@ -227,12 +227,7 @@ export default function App() {
   };
 
   const handleAddToHomeScreen = () => {
-    const res = triggerAddToHomeScreen();
-    if (res === 'triggered') {
-      showToast('Следуйте подсказке Telegram для добавления ярлыка');
-    } else {
-      setHomeHintOpen(true);
-    }
+    setHomeHintOpen(true);
   };
 
   const defaultFuel = state.carProfile.main.fuelType || state.settings.defaultFuelType || DEFAULT_FUEL_TYPE;
@@ -347,28 +342,61 @@ export default function App() {
           onClick={() => setHomeHintOpen(false)}
         >
           <div
-            className="w-full max-w-sm app-card rounded-3xl p-5 space-y-3 sheet-enter"
+            className="w-full max-w-sm app-card rounded-3xl p-5 space-y-3.5 sheet-enter"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-base font-bold">Иконка на экран «Домой» iPhone</h3>
-            <ol className="text-xs text-[var(--text-secondary)] space-y-2 list-decimal pl-4 leading-relaxed">
-              <li>
-                В открытом мини-приложении в Telegram нажмите кнопку <strong className="text-[var(--text-primary)]">«⋯»</strong> (три точки) в правом верхнем углу.
-              </li>
-              <li>
-                Выберите <strong className="text-[var(--text-primary)]">«Добавить на экран „Домой“»</strong>.
-              </li>
-              <li>
-                Откроется окно Safari — нажмите <strong className="text-[var(--text-primary)]">«Поделиться» (↑)</strong> → <strong className="text-[var(--text-primary)]">«На экран „Домой“»</strong> → <strong className="text-[var(--text-primary)]">«Добавить»</strong>.
-              </li>
-            </ol>
-            <button
-              type="button"
-              onClick={() => setHomeHintOpen(false)}
-              className="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs font-semibold"
-            >
-              Понятно
-            </button>
+            <h3 className="text-base font-bold">Отдельная иконка на iPhone (без Telegram)</h3>
+            {isStandalonePwa() ? (
+              <p className="text-xs text-emerald-400 leading-relaxed">
+                ✅ Приложение уже установлено и работает напрямую с главного экрана iPhone!
+              </p>
+            ) : !demoMode && typeof window !== 'undefined' && !window.Telegram?.WebApp?.initData ? (
+              <ol className="text-xs text-[var(--text-secondary)] space-y-2 list-decimal pl-4 leading-relaxed">
+                <li>Вы уже открыли личную ссылку в Safari — ваши данные подключены!</li>
+                <li>
+                  Нажмите кнопку <strong className="text-[var(--text-primary)]">«Поделиться» (↑)</strong> внизу экрана Safari.
+                </li>
+                <li>
+                  Выберите <strong className="text-[var(--text-primary)]">«На экран „Домой“»</strong> → <strong className="text-[var(--text-primary)]">«Добавить»</strong>.
+                </li>
+              </ol>
+            ) : (
+              <ol className="text-xs text-[var(--text-secondary)] space-y-2 list-decimal pl-4 leading-relaxed">
+                <li>
+                  Напишите вашему боту команду <strong className="text-[var(--text-primary)]">/iphone</strong> — он пришлёт вашу личную защищённую ссылку.
+                </li>
+                <li>
+                  Откройте эту ссылку в <strong className="text-[var(--text-primary)]">Safari</strong> (значок компаса 🧭 внизу справа).
+                </li>
+                <li>
+                  В Safari нажмите <strong className="text-[var(--text-primary)]">«Поделиться» (↑)</strong> → <strong className="text-[var(--text-primary)]">«На экран „Домой“»</strong> → <strong className="text-[var(--text-primary)]">«Добавить»</strong>.
+                </li>
+              </ol>
+            )}
+            <div className="flex gap-2">
+              {window.Telegram?.WebApp?.initData && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const r = triggerAddToHomeScreen();
+                    setHomeHintOpen(false);
+                    if (r === 'triggered') {
+                      showToast('Открыт диалог ярлыка Telegram');
+                    }
+                  }}
+                  className="flex-1 py-2.5 rounded-xl bg-[var(--bg-elevated)] text-xs font-semibold"
+                >
+                  Через Telegram
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setHomeHintOpen(false)}
+                className="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-semibold"
+              >
+                Понятно
+              </button>
+            </div>
           </div>
         </div>
       )}

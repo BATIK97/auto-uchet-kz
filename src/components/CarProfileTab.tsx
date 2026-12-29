@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react';
 import { Bell, CarFront, Check, Copy, Database, Plus, Save, Smartphone, Trash2 } from 'lucide-react';
 import { FUEL_TYPES, SPEC_PRESETS } from '../constants/categories';
 import { AppSettings, CarProfile, CarSpecItem } from '../types';
-import { resolveApiUrl, saveCustomApiUrl } from '../services/api';
+import {
+  applyConnectionString,
+  isStandalonePwa,
+  resolveAccessKey,
+  resolveApiUrl,
+  saveAccessKey,
+  saveCustomApiUrl,
+} from '../services/api';
 import { hapticImpact, hapticNotify } from '../utils/telegram';
 
 interface CarProfileTabProps {
@@ -34,7 +41,10 @@ export function CarProfileTab({
   const [newSpecValue, setNewSpecValue] = useState('');
   const [showPresets, setShowPresets] = useState(false);
   const [apiUrlInput, setApiUrlInput] = useState(() => resolveApiUrl());
+  const [accessKeyInput, setAccessKeyInput] = useState(() => resolveAccessKey());
+  const [magicLinkInput, setMagicLinkInput] = useState('');
   const [showConnection, setShowConnection] = useState(false);
+  const standalone = isStandalonePwa();
 
   useEffect(() => {
     setMain(profile.main);
@@ -98,7 +108,15 @@ export function CarProfileTab({
   };
 
   const handleSaveApiUrl = () => {
-    saveCustomApiUrl(apiUrlInput);
+    if (magicLinkInput.trim()) {
+      applyConnectionString(magicLinkInput);
+      setApiUrlInput(resolveApiUrl());
+      setAccessKeyInput(resolveAccessKey());
+      setMagicLinkInput('');
+    } else {
+      saveCustomApiUrl(apiUrlInput);
+      saveAccessKey(accessKeyInput);
+    }
     hapticNotify('success');
     onApiUrlChanged();
   };
@@ -281,21 +299,36 @@ export function CarProfileTab({
       </button>
 
       <section className="app-card rounded-2xl p-4 space-y-2.5">
-        <div className="flex items-center gap-2">
-          <Smartphone className="w-4 h-4 text-blue-400" />
-          <h3 className="text-sm font-semibold">Иконка на главном экране iPhone</h3>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Smartphone className="w-4 h-4 text-blue-400" />
+            <h3 className="text-sm font-semibold">Отдельная иконка на iPhone</h3>
+          </div>
+          {standalone && (
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+              Без Telegram
+            </span>
+          )}
         </div>
-        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-          Выведите ярлык прямо на рабочий стол iPhone, чтобы запускать АвтоУчёт в 1 касание (авторизация через Telegram сохраняется).
-        </p>
-        <button
-          type="button"
-          onClick={onAddToHomeScreen}
-          className="w-full py-2.5 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 text-blue-400 text-xs font-semibold flex items-center justify-center gap-2 active:scale-[0.99] transition"
-        >
-          <Smartphone className="w-4 h-4" />
-          Добавить на экран «Домой»
-        </button>
+        {standalone ? (
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Приложение уже запущено напрямую с главного экрана iPhone без Telegram. Синхронизация с Google Таблицей и сканер чеков ОФД работают автономно.
+          </p>
+        ) : (
+          <>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              Чтобы открывать АвтоУчёт напрямую с рабочего стола iPhone <strong>без запуска Telegram</strong>: отправьте боту команду <code>/iphone</code>, откройте личную ссылку в Safari → <strong>Поделиться (↑) → На экран «Домой»</strong>.
+            </p>
+            <button
+              type="button"
+              onClick={onAddToHomeScreen}
+              className="w-full py-2.5 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 text-blue-400 text-xs font-semibold flex items-center justify-center gap-2 active:scale-[0.99] transition"
+            >
+              <Smartphone className="w-4 h-4" />
+              Как вывести иконку без Telegram
+            </button>
+          </>
+        )}
       </section>
 
       <section className="app-card rounded-2xl p-4 space-y-3">
@@ -332,13 +365,26 @@ export function CarProfileTab({
         </button>
 
         {showConnection && (
-          <div className="pt-2 space-y-2 border-t border-[var(--border-subtle)]">
+          <div className="pt-2 space-y-2.5 border-t border-[var(--border-subtle)]">
             <p className="text-[11px] text-[var(--text-secondary)]">
-              Обычно URL подставляется автоматически из кнопки Telegram-бота. При необходимости можно указать ссылку развёрнутого Google Apps Script (<code>.../exec</code>) вручную:
+              Для автономного входа без Telegram вставьте личную ссылку из команды <code>/iphone</code> вашего бота:
             </p>
-            <input type="url" value={apiUrlInput} onChange={(e) => setApiUrlInput(e.target.value)} placeholder="https://script.google.com/macros/s/.../exec" className="w-full app-input rounded-xl px-3 py-2 text-xs font-mono" />
-            <button type="button" onClick={handleSaveApiUrl} className="w-full py-2 rounded-xl bg-[var(--bg-elevated)] text-xs font-semibold hover:bg-blue-600 hover:text-white transition">
-              Применить URL и переподключиться
+            <input
+              type="text"
+              value={magicLinkInput}
+              onChange={(e) => setMagicLinkInput(e.target.value)}
+              placeholder="Вставьте ссылку из /iphone целиком..."
+              className="w-full app-input rounded-xl px-3 py-2 text-xs font-mono"
+            />
+            <details className="text-[11px] text-[var(--text-secondary)]">
+              <summary className="cursor-pointer select-none py-1">Ручные поля (URL и ключ)</summary>
+              <div className="space-y-2 pt-2">
+                <input type="url" value={apiUrlInput} onChange={(e) => setApiUrlInput(e.target.value)} placeholder="https://script.google.com/macros/s/.../exec" className="w-full app-input rounded-xl px-3 py-2 text-xs font-mono" />
+                <input type="password" value={accessKeyInput} onChange={(e) => setAccessKeyInput(e.target.value)} placeholder="Ключ доступа (32 символа)" className="w-full app-input rounded-xl px-3 py-2 text-xs font-mono" />
+              </div>
+            </details>
+            <button type="button" onClick={handleSaveApiUrl} className="w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold transition">
+              Подключить Google Таблицу
             </button>
           </div>
         )}

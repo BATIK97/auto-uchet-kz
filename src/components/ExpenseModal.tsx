@@ -13,6 +13,7 @@ import {
   openNativeQrScanner,
 } from '../utils/telegram';
 import { CategoryIcon } from './CategoryIcon';
+import { WebQrScannerModal } from './WebQrScannerModal';
 
 type FuelField = 'amount' | 'liters' | 'price';
 
@@ -69,6 +70,7 @@ export function ExpenseModal({
   const [receiptUrl, setReceiptUrl] = useState('');
 
   const [showQrPaste, setShowQrPaste] = useState(false);
+  const [webScannerOpen, setWebScannerOpen] = useState(false);
   const [qrInput, setQrInput] = useState('');
   const [qrStatus, setQrStatus] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -78,6 +80,7 @@ export function ExpenseModal({
     setConfirmDelete(false);
     setQrStatus(null);
     setShowQrPaste(false);
+    setWebScannerOpen(false);
     setQrInput('');
 
     if (editingExpense) {
@@ -203,9 +206,9 @@ export function ExpenseModal({
     hapticImpact('light');
     if (canUseNativeQrScanner()) {
       const opened = openNativeQrScanner((text) => applyQrString(text));
-      if (!opened) setShowQrPaste(true);
+      if (!opened) setWebScannerOpen(true);
     } else {
-      setShowQrPaste((v) => !v);
+      setWebScannerOpen(true);
     }
   };
 
@@ -281,9 +284,6 @@ export function ExpenseModal({
                 Ок
               </button>
             </div>
-            <p className="text-[10px] text-[var(--text-secondary)]">
-              Внутри Telegram на iPhone кнопка «Чек QR» сразу открывает нативную камеру.
-            </p>
           </div>
         )}
 
@@ -525,6 +525,15 @@ export function ExpenseModal({
           </div>
         </form>
       </div>
+
+      <WebQrScannerModal
+        open={webScannerOpen}
+        onClose={() => setWebScannerOpen(false)}
+        onDetected={(qrText) => {
+          setWebScannerOpen(false);
+          applyQrString(qrText);
+        }}
+      />
     </div>
   );
 }

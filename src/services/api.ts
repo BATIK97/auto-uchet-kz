@@ -5,35 +5,142 @@ import { createDemoState } from './mockData';
 const CACHE_KEY = 'auto_uchet_kz_cache_v1';
 const DEMO_KEY = 'auto_uchet_kz_demo_v1';
 const API_URL_KEY = 'auto_uchet_kz_api_url_v1';
+const ACCESS_KEY_STORAGE = 'auto_uchet_kz_access_key_v1';
+const API_COOKIE = 'auto_uchet_api';
+const KEY_COOKIE = 'auto_uchet_key';
+
+function getCookie(name: string): string {
+  if (typeof document === 'undefined') return '';
+  const prefix = name + '=';
+  const parts = document.cookie.split(';');
+  for (const raw of parts) {
+    const p = raw.trim();
+    if (p.startsWith(prefix)) {
+      try {
+        return decodeURIComponent(p.slice(prefix.length));
+      } catch {
+        return p.slice(prefix.length);
+      }
+    }
+  }
+  return '';
+}
+
+function setCookie(name: string, value: string) {
+  if (typeof document === 'undefined') return;
+  const secure = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; Secure' : '';
+  if (!value) {
+    document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax${secure}`;
+  } else {
+    document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax${secure}`;
+  }
+}
+
+export function isStandalonePwa(): boolean {
+  if (typeof window === 'undefined') return false;
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  return Boolean(nav.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches);
+}
 
 export function resolveApiUrl(): string {
   if (typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get('api');
     if (fromQuery && /^https:\/\/script\.google\.com\//i.test(fromQuery)) {
-      localStorage.setItem(API_URL_KEY, fromQuery.trim());
-      return fromQuery.trim();
+      const cleaned = fromQuery.trim();
+      localStorage.setItem(API_URL_KEY, cleaned);
+      setCookie(API_COOKIE, cleaned);
+      return cleaned;
     }
   }
   const envUrl = (import.meta.env.VITE_API_URL || '').trim();
   if (envUrl) return envUrl;
+
   if (typeof window !== 'undefined') {
-    return (localStorage.getItem(API_URL_KEY) || '').trim();
+    const fromLs = (localStorage.getItem(API_URL_KEY) || '').trim();
+    if (fromLs) {
+      setCookie(API_COOKIE, fromLs);
+      return fromLs;
+    }
+    const fromCookie = getCookie(API_COOKIE).trim();
+    if (fromCookie) {
+      localStorage.setItem(API_URL_KEY, fromCookie);
+      return fromCookie;
+    }
+  }
+  return '';
+}
+
+export function resolveAccessKey(): string {
+  if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = (params.get('key') || '').trim();
+    if (fromQuery.length >= 16) {
+      localStorage.setItem(ACCESS_KEY_STORAGE, fromQuery);
+      setCookie(KEY_COOKIE, fromQuery);
+      return fromQuery;
+    }
+    const fromLs = (localStorage.getItem(ACCESS_KEY_STORAGE) || '').trim();
+    if (fromLs) {
+      setCookie(KEY_COOKIE, fromLs);
+      return fromLs;
+    }
+    const fromCookie = getCookie(KEY_COOKIE).trim();
+    if (fromCookie) {
+      localStorage.setItem(ACCESS_KEY_STORAGE, fromCookie);
+      return fromCookie;
+    }
   }
   return '';
 }
 
 export function saveCustomApiUrl(url: string) {
   const cleaned = url.trim();
-  if (cleaned) localStorage.setItem(API_URL_KEY, cleaned);
-  else localStorage.removeItem(API_URL_KEY);
+  if (cleaned) {
+    localStorage.setItem(API_URL_KEY, cleaned);
+    setCookie(API_COOKIE, cleaned);
+  } else {
+    localStorage.removeItem(API_URL_KEY);
+    setCookie(API_COOKIE, '');
+  }
+}
+
+export function saveAccessKey(key: string) {
+  const cleaned = key.trim();
+  if (cleaned) {
+    localStorage.setItem(ACCESS_KEY_STORAGE, cleaned);
+    setCookie(KEY_COOKIE, cleaned);
+  } else {
+    localStorage.removeItem(ACCESS_KEY_STORAGE);
+    setCookie(KEY_COOKIE, '');
+  }
+}
+
+export function applyConnectionString(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  try {
+    const u = new URL(trimmed);
+    const apiParam = u.searchParams.get('api');
+    const keyParam = u.searchParams.get('key');
+    if (apiParam) saveCustomApiUrl(apiParam);
+    if (keyParam) saveAccessKey(keyParam);
+    return Boolean(apiParam || keyParam);
+  } catch {
+    if (trimmed.length >= 16 && !trimmed.includes(' ')) {
+      saveAccessKey(trimmed);
+      return true;
+    }
+    return false;
+  }
 }
 
 export function isDemoMode(): boolean {
   const url = resolveApiUrl();
   if (!url) return true;
-  if (!isInsideTelegram()) return true;
-  return false;
+  if (isInsideTelegram()) return false;
+  if (resolveAccessKey().length >= 16) return false;
+  return true;
 }
 
 export function loadCachedState(): AppState | null {
@@ -52,7 +159,7 @@ export function saveCachedState(state: AppState) {
     const key = isDemoMode() ? DEMO_KEY : CACHE_KEY;
     localStorage.setItem(key, JSON.stringify(state));
   } catch {
-    // ignore quota errors
+    // ignore
   }
 }
 
@@ -114,11 +221,12 @@ async function callGasApi<T = AppState>(action: string, data: Record<string, unk
   if (!apiUrl) throw new Error('URL Google Apps Script не указан');
   const tg = getTelegramWebApp();
   const initData = tg?.initData || '';
+  const accessKey = initData ? '' : resolveAccessKey();
 
   const response = await fetch(apiUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action, initData, data }),
+    body: JSON.stringify({ action, initData, accessKey, data }),
   });
 
   if (!response.ok) throw new Error(`Ошибка сервера (${response.status})`);

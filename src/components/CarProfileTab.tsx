@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, CarFront, Check, Copy, Database, Plus, Save, Smartphone, Trash2 } from 'lucide-react';
+import { Bell, CarFront, Check, Copy, Database, Fuel, Plus, Save, Smartphone, Trash2 } from 'lucide-react';
 import { FUEL_TYPES, SPEC_PRESETS } from '../constants/categories';
 import { AppSettings, CarProfile, CarSpecItem } from '../types';
 import {
@@ -44,6 +44,7 @@ export function CarProfileTab({
   const [accessKeyInput, setAccessKeyInput] = useState(() => resolveAccessKey());
   const [magicLinkInput, setMagicLinkInput] = useState('');
   const [showConnection, setShowConnection] = useState(false);
+  const [fuelPriceInput, setFuelPriceInput] = useState(() => String(settings.defaultFuelPrice || 316));
   const standalone = isStandalonePwa();
 
   useEffect(() => {
@@ -51,6 +52,10 @@ export function CarProfileTab({
     setSpecs(profile.specs);
     setDirty(false);
   }, [profile]);
+
+  useEffect(() => {
+    setFuelPriceInput(String(settings.defaultFuelPrice || 316));
+  }, [settings.defaultFuelPrice]);
 
   const updateMainField = <K extends keyof typeof main>(key: K, value: (typeof main)[K]) => {
     setMain((prev) => ({ ...prev, [key]: value }));
@@ -202,23 +207,11 @@ export function CarProfileTab({
         </div>
 
         <Field label="VIN (Казахстан)">
-          <input
-            type="text"
-            value={main.vin || ''}
-            onChange={(e) => updateMainField('vin', e.target.value.toUpperCase())}
-            placeholder="Для СРТС, ОГПО, налогов"
-            className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono"
-          />
+          <input type="text" value={main.vin || ''} onChange={(e) => updateMainField('vin', e.target.value.toUpperCase())} placeholder="Для СРТС, ОГПО, налогов" className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono" />
         </Field>
 
         <Field label="VIN (Китай)">
-          <input
-            type="text"
-            value={main.vinCn || ''}
-            onChange={(e) => updateMainField('vinCn', e.target.value.toUpperCase())}
-            placeholder="LVV... (заводской для запчастей)"
-            className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono"
-          />
+          <input type="text" value={main.vinCn || ''} onChange={(e) => updateMainField('vinCn', e.target.value.toUpperCase())} placeholder="LVV... (заводской для запчастей)" className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono" />
         </Field>
 
         <div className="grid grid-cols-2 gap-2.5">
@@ -362,6 +355,46 @@ export function CarProfileTab({
             </button>
           </>
         )}
+      </section>
+
+      <section className="app-card rounded-2xl p-4 space-y-3">
+        <h3 className="text-sm font-semibold flex items-center gap-2">
+          <Fuel className="w-4 h-4 text-blue-400" />
+          Общие настройки топлива
+        </h3>
+        <p className="text-[11px] text-[var(--text-secondary)]">
+          Цена за литр используется автоматически при вводе заправки (вводить её каждый раз больше не нужно).
+        </p>
+        <div className="flex items-end gap-2">
+          <label className="flex-1 space-y-1">
+            <span className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Цена {main.fuelType || 'АИ-95'} (₸/л)
+            </span>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.5"
+              value={fuelPriceInput}
+              onChange={(e) => setFuelPriceInput(e.target.value)}
+              placeholder="316"
+              className="w-full app-input rounded-xl px-3 py-2 text-sm font-bold tabular-nums"
+            />
+          </label>
+          <button
+            type="button"
+            disabled={saving || !(parseFloat(fuelPriceInput) > 0)}
+            onClick={async () => {
+              const p = parseFloat(fuelPriceInput.replace(',', '.'));
+              if (!(p > 0)) return;
+              hapticImpact('medium');
+              await onSaveSettings({ defaultFuelPrice: Math.round(p * 100) / 100 });
+              hapticNotify('success');
+            }}
+            className="h-[38px] px-4 rounded-xl bg-blue-600 text-white text-xs font-semibold active:scale-95 transition disabled:opacity-40 shrink-0"
+          >
+            Сохранить
+          </button>
+        </div>
       </section>
 
       <section className="app-card rounded-2xl p-4 space-y-3">

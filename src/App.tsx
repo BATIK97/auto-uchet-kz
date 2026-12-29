@@ -315,6 +315,7 @@ export default function App() {
         initialCategory={initialCategory}
         autoScanQr={autoScanQr}
         defaultFuelType={defaultFuel}
+        defaultFuelPrice={state.settings.defaultFuelPrice || 316}
         lastOdometer={state.carProfile.main.odometer || 0}
         saving={saving}
         onClose={() => setExpenseModalOpen(false)}

@@ -293,6 +293,7 @@ export function createDemoState(): AppState {
       currency: 'KZT',
       currencySymbol: '₸',
       defaultFuelType: 'АИ-95',
+      defaultFuelPrice: 316,
       timezone: 'Asia/Almaty',
       reminderDay: 'SATURDAY',
       reminderHour: '19',

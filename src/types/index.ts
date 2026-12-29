@@ -75,6 +75,7 @@ export interface AppSettings {
   currency: string;
   currencySymbol: string;
   defaultFuelType: string;
+  defaultFuelPrice: number;
   timezone: string;
   reminderDay: string;
   reminderHour: string;

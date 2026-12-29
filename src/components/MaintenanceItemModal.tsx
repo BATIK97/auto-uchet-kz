@@ -87,10 +87,17 @@ export function MaintenanceItemModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs overscroll-none touch-none">
-      <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto overscroll-contain touch-pan-y bg-[var(--bg-card)] rounded-t-3xl sm:rounded-3xl border-t sm:border border-[var(--border-subtle)] p-4 safe-modal-pb sheet-enter">
+      <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto overscroll-contain touch-pan-y app-sheet rounded-t-3xl sm:rounded-3xl sm:border sm:border-[var(--border-subtle)] px-4 pt-2.5 safe-modal-pb sheet-enter">
+        <div className="app-grabber" />
         <div className="flex items-center justify-between gap-2 mb-3">
-          <h2 className="text-base font-bold">{editingItem ? 'Редактировать регламент' : 'Новый пункт ТО / документа'}</h2>
-          <button type="button" onClick={onClose} className="w-8 h-8 rounded-xl bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--text-secondary)]">
+          <h2 className="text-base font-bold">
+            {editingItem ? 'Редактировать регламент' : 'Новый пункт ТО / документа'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full app-icon-btn flex items-center justify-center text-[var(--text-secondary)]"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -98,12 +105,23 @@ export function MaintenanceItemModal({
         <form onSubmit={handleSubmit} className="space-y-3">
           <label className="block space-y-1">
             <span className="text-[11px] text-[var(--text-secondary)]">Название *</span>
-            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Напр.: Замена антифриза / ОГПО" className="w-full app-input rounded-xl px-3 py-2 text-sm" />
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Напр.: Замена антифриза / ОГПО"
+              className="w-full app-input rounded-xl px-3 py-2 text-sm"
+            />
           </label>
 
           <label className="block space-y-1">
             <span className="text-[11px] text-[var(--text-secondary)]">Категория расхода</span>
-            <select value={category} onChange={(e) => setCategory(e.target.value as CategoryId)} className="w-full app-input rounded-xl px-3 py-2 text-sm">
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value as CategoryId)}
+              className="w-full app-input rounded-xl px-3 py-2 text-sm"
+            >
               <option value="maintenance">ТО (масло / фильтры)</option>
               <option value="docs">Страховка / Налог / Техосмотр</option>
               <option value="parts">Запчасти</option>
@@ -113,20 +131,38 @@ export function MaintenanceItemModal({
           </label>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <label className="block min-w-0 space-y-1">
+            <label className="block space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Интервал (км, 0 = нет)</span>
-              <input type="number" inputMode="numeric" value={intervalKm} onChange={(e) => setIntervalKm(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+              <input
+                type="number"
+                inputMode="numeric"
+                value={intervalKm}
+                onChange={(e) => setIntervalKm(e.target.value)}
+                className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums"
+              />
             </label>
-            <label className="block min-w-0 space-y-1">
+            <label className="block space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Интервал (мес, 0 = нет)</span>
-              <input type="number" inputMode="numeric" value={intervalMonths} onChange={(e) => setIntervalMonths(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+              <input
+                type="number"
+                inputMode="numeric"
+                value={intervalMonths}
+                onChange={(e) => setIntervalMonths(e.target.value)}
+                className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums"
+              />
             </label>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <label className="block min-w-0 space-y-1">
+            <label className="block space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Последний пробег (км)</span>
-              <input type="number" inputMode="numeric" value={lastKm} onChange={(e) => setLastKm(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+              <input
+                type="number"
+                inputMode="numeric"
+                value={lastKm}
+                onChange={(e) => setLastKm(e.target.value)}
+                className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums"
+              />
             </label>
             <label className="block min-w-0 space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Последняя дата</span>
@@ -140,24 +176,47 @@ export function MaintenanceItemModal({
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <label className="block min-w-0 space-y-1">
+            <label className="block space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Предупреждать за (км)</span>
-              <input type="number" inputMode="numeric" value={warnKm} onChange={(e) => setWarnKm(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+              <input
+                type="number"
+                inputMode="numeric"
+                value={warnKm}
+                onChange={(e) => setWarnKm(e.target.value)}
+                className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums"
+              />
             </label>
-            <label className="block min-w-0 space-y-1">
+            <label className="block space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Предупреждать за (дн)</span>
-              <input type="number" inputMode="numeric" value={warnDays} onChange={(e) => setWarnDays(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+              <input
+                type="number"
+                inputMode="numeric"
+                value={warnDays}
+                onChange={(e) => setWarnDays(e.target.value)}
+                className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums"
+              />
             </label>
           </div>
 
           <label className="block space-y-1">
             <span className="text-[11px] text-[var(--text-secondary)]">Артикул / заметка</span>
-            <input type="text" value={partSpec} onChange={(e) => setPartSpec(e.target.value)} placeholder="Допуск масла, артикул фильтра..." className="w-full app-input rounded-xl px-3 py-2 text-sm" />
+            <input
+              type="text"
+              value={partSpec}
+              onChange={(e) => setPartSpec(e.target.value)}
+              placeholder="Допуск масла, артикул фильтра..."
+              className="w-full app-input rounded-xl px-3 py-2 text-sm"
+            />
           </label>
 
           <label className="flex items-center justify-between gap-2 py-1 cursor-pointer">
             <span className="text-xs font-medium">Отслеживать и присылать напоминания</span>
-            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="w-5 h-5 accent-blue-600" />
+            <input
+              type="checkbox"
+              checked={active}
+              onChange={(e) => setActive(e.target.checked)}
+              className="w-5 h-5 accent-[var(--accent-strong)]"
+            />
           </label>
 
           <div className="flex items-center gap-2 pt-1">
@@ -181,7 +240,11 @@ export function MaintenanceItemModal({
               </button>
             )}
 
-            <button type="submit" disabled={saving} className="flex-1 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold active:scale-[0.99] transition disabled:opacity-50">
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 py-3 rounded-2xl app-btn-primary text-sm font-semibold active:scale-[0.99] transition disabled:opacity-50"
+            >
               {saving ? 'Сохраняем...' : 'Сохранить'}
             </button>
           </div>

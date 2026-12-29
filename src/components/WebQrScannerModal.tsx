@@ -98,7 +98,7 @@ export function WebQrScannerModal({ open, onClose, onDetected }: WebQrScannerMod
     <div className="fixed inset-0 z-[60] bg-black/90 flex flex-col justify-between px-4 safe-header-pt safe-nav-pb">
       <div className="flex items-center justify-between text-white">
         <div className="flex items-center gap-2 text-sm font-semibold">
-          <Camera className="w-4.5 h-4.5 text-blue-400" />
+          <Camera className="w-4.5 h-4.5 text-emerald-400" />
           Сканер чека ОФД РК
         </div>
         <button
@@ -116,9 +116,15 @@ export function WebQrScannerModal({ open, onClose, onDetected }: WebQrScannerMod
           <p className="text-xs text-slate-300 text-center px-6 leading-relaxed">{error}</p>
         ) : (
           <>
-            <video ref={videoRef} playsInline muted autoPlay className="w-full h-full object-cover" />
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              autoPlay
+              className="w-full h-full object-cover"
+            />
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="w-56 h-56 rounded-3xl border-2 border-blue-400 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" />
+              <div className="w-56 h-56 rounded-3xl border-2 border-emerald-400 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" />
             </div>
           </>
         )}
@@ -141,7 +147,7 @@ export function WebQrScannerModal({ open, onClose, onDetected }: WebQrScannerMod
             type="button"
             disabled={!manualText.trim()}
             onClick={() => onDetected(manualText.trim())}
-            className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold disabled:opacity-40"
+            className="px-4 py-2 rounded-xl app-btn-primary text-xs font-semibold disabled:opacity-40"
           >
             Ок
           </button>

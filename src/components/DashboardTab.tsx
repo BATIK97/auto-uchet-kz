@@ -218,7 +218,7 @@ export function DashboardTab({
           onClick={() => onQuickAdd('fuel')}
           className="app-card rounded-2xl p-3 flex flex-col items-center gap-2 active:scale-96 transition"
         >
-          <span className="w-10 h-10 rounded-full app-well text-[var(--accent)] flex items-center justify-center">
+          <span className="w-10 h-10 rounded-full app-well text-amber-400 flex items-center justify-center">
             <CategoryIcon category="fuel" className="w-4.5 h-4.5" />
           </span>
           <span className="text-xs font-medium">+ Заправка</span>
@@ -228,7 +228,7 @@ export function DashboardTab({
           onClick={() => onQuickAdd('parts')}
           className="app-card rounded-2xl p-3 flex flex-col items-center gap-2 active:scale-96 transition"
         >
-          <span className="w-10 h-10 rounded-full app-well text-violet-400 flex items-center justify-center">
+          <span className="w-10 h-10 rounded-full app-well text-indigo-400 flex items-center justify-center">
             <CategoryIcon category="parts" className="w-4.5 h-4.5" />
           </span>
           <span className="text-xs font-medium">+ Запчасти</span>
@@ -238,7 +238,7 @@ export function DashboardTab({
           onClick={() => onQuickAdd('toll')}
           className="app-card rounded-2xl p-3 flex flex-col items-center gap-2 active:scale-96 transition"
         >
-          <span className="w-10 h-10 rounded-full app-well text-teal-400 flex items-center justify-center">
+          <span className="w-10 h-10 rounded-full app-well text-purple-400 flex items-center justify-center">
             <CategoryIcon category="toll" className="w-4.5 h-4.5" />
           </span>
           <span className="text-xs font-medium">+ Дороги</span>
@@ -456,7 +456,7 @@ export function DashboardTab({
                   <div className="text-right shrink-0 tabular-nums">
                     <div className="text-xs font-bold">{formatTenge(e.amount)}</div>
                     {e.consumption > 0 && (
-                      <div className="text-[10px] text-[var(--accent)] font-medium">
+                      <div className="text-[10px] text-[var(--text-secondary)] font-medium">
                         {formatNumber(e.consumption, 1)} л/100
                       </div>
                     )}

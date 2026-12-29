@@ -190,7 +190,7 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
                           {e.category === 'fuel' && (e.liters > 0 || e.fuelType) && (
                             <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                               {e.fuelType && (
-                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md app-pill-accent">
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400">
                                   {e.fuelType}
                                 </span>
                               )}
@@ -201,7 +201,7 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
                                 </span>
                               )}
                               {e.fullTank && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded-md app-pill-accent">
                                   Полный
                                 </span>
                               )}
@@ -241,7 +241,7 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
                       <div className="text-right shrink-0 tabular-nums">
                         <div className="text-sm font-bold">{formatTenge(e.amount)}</div>
                         {e.consumption > 0 && (
-                          <div className="text-[11px] font-semibold text-emerald-400 mt-0.5">
+                          <div className="text-[11px] font-semibold text-[var(--text-secondary)] mt-0.5">
                             {formatNumber(e.consumption, 1)} л/100
                           </div>
                         )}

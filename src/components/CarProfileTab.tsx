@@ -452,7 +452,7 @@ export function CarProfileTab({
             <h3 className="text-sm font-semibold">Отдельная иконка на iPhone</h3>
           </div>
           {standalone && (
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full app-pill-accent">
               Без Telegram
             </span>
           )}
@@ -550,12 +550,12 @@ export function CarProfileTab({
           className="w-full flex items-center justify-between text-left"
         >
           <div className="flex items-center gap-2">
-            <Database className="w-4 h-4 text-emerald-400" />
+            <Database className="w-4 h-4 text-[var(--accent)]" />
             <span className="text-sm font-semibold">Google Таблица (API)</span>
           </div>
           <span
             className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-              demoMode ? 'bg-amber-500/15 text-amber-400' : 'bg-emerald-500/15 text-emerald-400'
+              demoMode ? 'bg-amber-500/15 text-amber-400' : 'app-pill-accent'
             }`}
           >
             {demoMode ? 'Демо-режим' : 'Подключено'}

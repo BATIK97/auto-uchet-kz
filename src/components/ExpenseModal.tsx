@@ -255,79 +255,36 @@ export function ExpenseModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs overscroll-none touch-none">
-      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-contain touch-pan-y app-sheet rounded-t-3xl sm:rounded-3xl sm:border sm:border-[var(--border-subtle)] px-4 pt-2.5 safe-modal-pb sheet-enter">
-        <div className="app-grabber" />
-        {/* Заголовок */}
-        <div className="flex items-center justify-between gap-2 mb-2.5">
-          <h2 className="text-base font-bold">
-            {editingExpense ? 'Редактировать расход' : 'Новый расход'}
-          </h2>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={handleScanQr}
-              className="px-2.5 py-1.5 rounded-full app-pill-accent text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
-            >
-              <QrCode className="w-4 h-4" />
-              Чек QR
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-8 h-8 rounded-full app-icon-btn flex items-center justify-center text-[var(--text-secondary)]"
-              aria-label="Закрыть"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Резервный ввод ссылки QR (для браузера/демо или ручной вставки) */}
-        {showQrPaste && (
-          <div className="mb-3 p-3 rounded-2xl bg-[var(--bg-elevated)] space-y-2">
-            <div className="text-xs font-medium">Вставьте ссылку из QR-кода чека ОФД РК</div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={qrInput}
-                onChange={(e) => setQrInput(e.target.value)}
-                placeholder="https://consumer.oofd.kz/?...&s=15400.00&t=20261229T143000"
-                className="flex-1 app-input rounded-xl px-2.5 py-1.5 text-xs"
-              />
+      <div className="w-full max-w-lg h-[88dvh] sm:h-[700px] sm:max-h-[88dvh] flex flex-col overflow-hidden app-sheet rounded-t-3xl sm:rounded-3xl sm:border sm:border-[var(--border-subtle)] sheet-enter">
+        {/* Зафиксированная верхняя зона: шапка + статичная сетка категорий */}
+        <div className="shrink-0 px-4 pt-2.5 pb-2.5 border-b border-[var(--border-subtle)]">
+          <div className="app-grabber" />
+          {/* Заголовок */}
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <h2 className="text-base font-bold">
+              {editingExpense ? 'Редактировать расход' : 'Новый расход'}
+            </h2>
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => applyQrString(qrInput)}
-                className="px-3 py-1.5 rounded-xl app-btn-primary text-xs font-semibold shrink-0"
+                onClick={handleScanQr}
+                className="px-2.5 py-1.5 rounded-full app-pill-accent text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
               >
-                Ок
+                <QrCode className="w-4 h-4" />
+                Чек QR
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-8 h-8 rounded-full app-icon-btn flex items-center justify-center text-[var(--text-secondary)]"
+                aria-label="Закрыть"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-[10px] text-[var(--text-secondary)]">
-              Внутри Telegram на iPhone кнопка «Чек QR» сразу открывает нативную камеру.
-            </p>
           </div>
-        )}
 
-        {qrStatus && (
-          <div className="mb-3 px-3 py-2 rounded-xl bg-emerald-500/12 text-emerald-400 text-xs font-medium flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 shrink-0" />
-              {qrStatus}
-            </span>
-            {receiptUrl && (
-              <button
-                type="button"
-                onClick={() => openExternalUrl(receiptUrl)}
-                className="underline shrink-0 inline-flex items-center gap-0.5"
-              >
-                Чек <ExternalLink className="w-3 h-3" />
-              </button>
-            )}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-2.5">
-          {/* Выбор категории */}
+          {/* Выбор категории (всегда статичен) */}
           <div>
             <div className="text-[11px] font-medium text-[var(--text-secondary)] mb-1">Категория</div>
             <div className="grid grid-cols-5 gap-1.5">
@@ -347,7 +304,7 @@ export function ExpenseModal({
                         : 'app-well border-transparent text-[var(--text-secondary)]'
                     }`}
                   >
-                    <CategoryIcon category={c.id} className="w-4 h-4" />
+                    <CategoryIcon category={c.id} className={`w-4 h-4 ${selected ? c.textClass : ''}`} />
                     <span className="text-[9.5px] font-medium leading-tight truncate w-full">
                       {c.shortLabel}
                     </span>
@@ -356,8 +313,56 @@ export function ExpenseModal({
               })}
             </div>
           </div>
+        </div>
 
-          {/* Сумма и Дата */}
+        {/* Форма: средняя прокручиваемая область + зафиксированная нижняя кнопка */}
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-4 py-3 space-y-2.5">
+            {/* Резервный ввод ссылки QR (для браузера/демо или ручной вставки) */}
+            {showQrPaste && (
+              <div className="p-3 rounded-2xl bg-[var(--bg-elevated)] space-y-2">
+                <div className="text-xs font-medium">Вставьте ссылку из QR-кода чека ОФД РК</div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={qrInput}
+                    onChange={(e) => setQrInput(e.target.value)}
+                    placeholder="https://consumer.oofd.kz/?...&s=15400.00&t=20261229T143000"
+                    className="flex-1 app-input rounded-xl px-2.5 py-1.5 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => applyQrString(qrInput)}
+                    className="px-3 py-1.5 rounded-xl app-btn-primary text-xs font-semibold shrink-0"
+                  >
+                    Ок
+                  </button>
+                </div>
+                <p className="text-[10px] text-[var(--text-secondary)]">
+                  Внутри Telegram на iPhone кнопка «Чек QR» сразу открывает нативную камеру.
+                </p>
+              </div>
+            )}
+
+            {qrStatus && (
+              <div className="px-3 py-2 rounded-xl app-pill-accent text-xs font-medium flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 shrink-0" />
+                  {qrStatus}
+                </span>
+                {receiptUrl && (
+                  <button
+                    type="button"
+                    onClick={() => openExternalUrl(receiptUrl)}
+                    className="underline shrink-0 inline-flex items-center gap-0.5"
+                  >
+                    Чек <ExternalLink className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Сумма и Дата */}
           <div className="grid grid-cols-2 gap-2.5">
             <label className="block min-w-0 space-y-1">
               <span className="text-[11px] font-medium text-[var(--text-secondary)] flex items-center justify-between gap-1 h-4">
@@ -400,7 +405,7 @@ export function ExpenseModal({
           {category === 'fuel' && (
             <div className="p-2.5 rounded-2xl app-card space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent)]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-amber-400">
                   <Fuel className="w-3.5 h-3.5" />
                   Топливо: {fuelType || DEFAULT_FUEL_TYPE}
                 </span>
@@ -571,8 +576,10 @@ export function ExpenseModal({
             </div>
           )}
 
-          {/* Кнопки сохранения и удаления */}
-          <div className="flex items-center gap-2 pt-2">
+          </div>
+
+          {/* Зафиксированные кнопки сохранения и удаления */}
+          <div className="shrink-0 flex items-center gap-2 px-4 pt-2.5 safe-modal-pb border-t border-[var(--border-subtle)] bg-[var(--bg-sheet)]">
             {editingExpense && onDelete && (
               <button
                 type="button"

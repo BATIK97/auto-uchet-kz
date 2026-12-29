@@ -136,7 +136,7 @@ export function CompleteMaintenanceModal({
                 type="checkbox"
                 checked={createExpense}
                 onChange={(e) => setCreateExpense(e.target.checked)}
-                className="w-5 h-5 accent-emerald-600"
+                className="w-5 h-5 accent-[var(--accent-strong)]"
               />
             </label>
 

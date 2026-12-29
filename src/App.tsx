@@ -13,7 +13,7 @@ import { api, isDemoMode, loadCachedState } from './services/api';
 import { createDemoState } from './services/mockData';
 import { AppSettings, AppState, CarProfile, CategoryId, Expense, MaintenanceItem, TabId } from './types';
 import { evaluateMaintenance } from './utils/format';
-import { initTelegramApp } from './utils/telegram';
+import { initTelegramApp, triggerAddToHomeScreen } from './utils/telegram';
 
 export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -33,6 +33,7 @@ export default function App() {
   const [completingItem, setCompletingItem] = useState<MaintenanceItem | null>(null);
   const [editingMnt, setEditingMnt] = useState<MaintenanceItem | null>(null);
   const [mntModalOpen, setMntModalOpen] = useState(false);
+  const [homeHintOpen, setHomeHintOpen] = useState(false);
 
   const showToast = useCallback((text: string, type: 'ok' | 'err' = 'ok') => {
     setToast({ text, type });
@@ -225,6 +226,15 @@ export default function App() {
     }
   };
 
+  const handleAddToHomeScreen = () => {
+    const res = triggerAddToHomeScreen();
+    if (res === 'triggered') {
+      showToast('Следуйте подсказке Telegram для добавления ярлыка');
+    } else {
+      setHomeHintOpen(true);
+    }
+  };
+
   const defaultFuel = state.carProfile.main.fuelType || state.settings.defaultFuelType || DEFAULT_FUEL_TYPE;
   const carTitle = [state.carProfile.main.brand, state.carProfile.main.model].filter(Boolean).join(' ');
 
@@ -237,6 +247,7 @@ export default function App() {
         theme={theme}
         onRefresh={() => syncFromServer(false)}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onAddToHomeScreen={handleAddToHomeScreen}
       />
 
       <main className="max-w-lg mx-auto px-4 pt-3.5 safe-pb">
@@ -287,6 +298,7 @@ export default function App() {
             onSaveProfile={handleSaveProfile}
             onSaveSettings={handleSaveSettings}
             onApiUrlChanged={() => syncFromServer(false)}
+            onAddToHomeScreen={handleAddToHomeScreen}
           />
         )}
       </main>
@@ -328,6 +340,38 @@ export default function App() {
         onSave={handleSaveMaintenanceItem}
         onDelete={handleDeleteMaintenanceItem}
       />
+
+      {homeHintOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs p-4"
+          onClick={() => setHomeHintOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm app-card rounded-3xl p-5 space-y-3 sheet-enter"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-base font-bold">Иконка на экран «Домой» iPhone</h3>
+            <ol className="text-xs text-[var(--text-secondary)] space-y-2 list-decimal pl-4 leading-relaxed">
+              <li>
+                В открытом мини-приложении в Telegram нажмите кнопку <strong className="text-[var(--text-primary)]">«⋯»</strong> (три точки) в правом верхнем углу.
+              </li>
+              <li>
+                Выберите <strong className="text-[var(--text-primary)]">«Добавить на экран „Домой“»</strong>.
+              </li>
+              <li>
+                Откроется окно Safari — нажмите <strong className="text-[var(--text-primary)]">«Поделиться» (↑)</strong> → <strong className="text-[var(--text-primary)]">«На экран „Домой“»</strong> → <strong className="text-[var(--text-primary)]">«Добавить»</strong>.
+              </li>
+            </ol>
+            <button
+              type="button"
+              onClick={() => setHomeHintOpen(false)}
+              className="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs font-semibold"
+            >
+              Понятно
+            </button>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div

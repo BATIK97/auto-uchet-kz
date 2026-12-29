@@ -1,7 +1,11 @@
 interface TgWebApp {
   initData: string;
   initDataUnsafe?: {
-    user?: { id: number; first_name?: string; username?: string };
+    user?: {
+      id: number;
+      first_name?: string;
+      username?: string;
+    };
   };
   colorScheme?: 'light' | 'dark';
   themeParams?: Record<string, string>;
@@ -18,13 +22,22 @@ interface TgWebApp {
     notificationOccurred: (type: 'error' | 'success' | 'warning') => void;
     selectionChanged: () => void;
   };
-  showScanQrPopup?: (params: { text?: string }, callback?: (text: string) => boolean | void) => void;
+  showScanQrPopup?: (
+    params: { text?: string },
+    callback?: (text: string) => boolean | void
+  ) => void;
   closeScanQrPopup?: () => void;
+  addToHomeScreen?: () => void;
+  checkHomeScreenStatus?: (callback: (status: string) => void) => void;
+  onEvent?: (eventType: string, callback: () => void) => void;
+  offEvent?: (eventType: string, callback: () => void) => void;
 }
 
 declare global {
   interface Window {
-    Telegram?: { WebApp?: TgWebApp };
+    Telegram?: {
+      WebApp?: TgWebApp;
+    };
   }
 }
 
@@ -110,5 +123,24 @@ export function openExternalUrl(url: string) {
     tg.openLink(url);
   } else {
     window.open(url, '_blank', 'noopener,noreferrer');
+  }
+}
+
+export function canAddToHomeScreen(): boolean {
+  const tg = getTelegramWebApp();
+  return Boolean(tg && typeof tg.addToHomeScreen === 'function' && isInsideTelegram());
+}
+
+export function triggerAddToHomeScreen(): 'triggered' | 'unsupported' {
+  const tg = getTelegramWebApp();
+  if (!tg || typeof tg.addToHomeScreen !== 'function' || !isInsideTelegram()) {
+    return 'unsupported';
+  }
+  try {
+    hapticImpact('medium');
+    tg.addToHomeScreen();
+    return 'triggered';
+  } catch {
+    return 'unsupported';
   }
 }

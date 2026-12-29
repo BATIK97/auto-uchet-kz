@@ -1,4 +1,4 @@
-import { Car, RefreshCw, Sun, Moon } from 'lucide-react';
+import { Car, RefreshCw, Smartphone, Sun, Moon } from 'lucide-react';
 import { CarProfileMain } from '../types';
 import { formatKm } from '../utils/format';
 
@@ -9,9 +9,18 @@ interface HeaderProps {
   theme: 'dark' | 'light';
   onRefresh: () => void;
   onToggleTheme: () => void;
+  onAddToHomeScreen: () => void;
 }
 
-export function Header({ car, syncing, demoMode, theme, onRefresh, onToggleTheme }: HeaderProps) {
+export function Header({
+  car,
+  syncing,
+  demoMode,
+  theme,
+  onRefresh,
+  onToggleTheme,
+  onAddToHomeScreen,
+}: HeaderProps) {
   const title = [car.brand, car.model].filter(Boolean).join(' ') || 'АвтоУчёт KZ';
 
   return (
@@ -43,6 +52,15 @@ export function Header({ car, syncing, demoMode, theme, onRefresh, onToggleTheme
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onAddToHomeScreen}
+            className="w-9 h-9 rounded-xl app-card flex items-center justify-center text-blue-400 active:scale-95 transition"
+            aria-label="Вывести иконку на экран iPhone"
+            title="Вывести иконку на экран iPhone"
+          >
+            <Smartphone className="w-4 h-4" />
+          </button>
           <button
             type="button"
             onClick={onToggleTheme}

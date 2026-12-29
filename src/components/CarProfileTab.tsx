@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, CarFront, Check, Copy, Database, Plus, Save, Trash2 } from 'lucide-react';
+import { Bell, CarFront, Check, Copy, Database, Plus, Save, Smartphone, Trash2 } from 'lucide-react';
 import { FUEL_TYPES, SPEC_PRESETS } from '../constants/categories';
 import { AppSettings, CarProfile, CarSpecItem } from '../types';
 import { resolveApiUrl, saveCustomApiUrl } from '../services/api';
@@ -13,6 +13,7 @@ interface CarProfileTabProps {
   onSaveProfile: (profile: CarProfile) => Promise<void>;
   onSaveSettings: (settings: Partial<AppSettings>) => Promise<void>;
   onApiUrlChanged: () => void;
+  onAddToHomeScreen: () => void;
 }
 
 export function CarProfileTab({
@@ -23,6 +24,7 @@ export function CarProfileTab({
   onSaveProfile,
   onSaveSettings,
   onApiUrlChanged,
+  onAddToHomeScreen,
 }: CarProfileTabProps) {
   const [main, setMain] = useState(profile.main);
   const [specs, setSpecs] = useState<CarSpecItem[]>(profile.specs);
@@ -277,6 +279,24 @@ export function CarProfileTab({
         <Save className="w-4 h-4" />
         {saving ? 'Сохранение в Google Таблицу...' : dirty ? 'Сохранить изменения паспорта' : 'Все данные сохранены'}
       </button>
+
+      <section className="app-card rounded-2xl p-4 space-y-2.5">
+        <div className="flex items-center gap-2">
+          <Smartphone className="w-4 h-4 text-blue-400" />
+          <h3 className="text-sm font-semibold">Иконка на главном экране iPhone</h3>
+        </div>
+        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+          Выведите ярлык прямо на рабочий стол iPhone, чтобы запускать АвтоУчёт в 1 касание (авторизация через Telegram сохраняется).
+        </p>
+        <button
+          type="button"
+          onClick={onAddToHomeScreen}
+          className="w-full py-2.5 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 text-blue-400 text-xs font-semibold flex items-center justify-center gap-2 active:scale-[0.99] transition"
+        >
+          <Smartphone className="w-4 h-4" />
+          Добавить на экран «Домой»
+        </button>
+      </section>
 
       <section className="app-card rounded-2xl p-4 space-y-3">
         <h3 className="text-sm font-semibold flex items-center gap-2">

@@ -64,7 +64,7 @@ export function MaintenanceTab({
           <div className="text-[11px] text-[var(--text-secondary)]">Скоро ТО</div>
         </div>
         <div className="app-card rounded-2xl p-3 text-center">
-          <div className="text-lg font-bold text-emerald-400 tabular-nums">{counts.ok}</div>
+          <div className="text-lg font-bold text-[var(--status-ok-text)] tabular-nums">{counts.ok}</div>
           <div className="text-[11px] text-[var(--text-secondary)]">В норме</div>
         </div>
       </div>
@@ -135,8 +135,8 @@ export function MaintenanceTab({
                     label: 'Скоро',
                   }
                 : {
-                    badge: 'bg-emerald-500/15 text-emerald-400',
-                    bar: 'bg-emerald-500',
+                    badge: 'bg-[var(--status-ok-bg)] text-[var(--status-ok-text)]',
+                    bar: 'bg-[var(--status-ok-bar)]',
                     label: 'В норме',
                   };
 

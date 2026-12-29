@@ -61,7 +61,7 @@ export default function App() {
 
   useEffect(() => {
     const root = document.documentElement;
-    const bg = theme === 'light' ? '#f2f4f8' : '#252932';
+    const bg = theme === 'light' ? '#f2f4f8' : '#232730';
     if (theme === 'light') {
       root.classList.add('light');
     } else {
@@ -412,7 +412,7 @@ export default function App() {
           >
             <h3 className="text-base font-bold">Отдельная иконка на iPhone (без Telegram)</h3>
             {isStandalonePwa() ? (
-              <p className="text-xs text-emerald-400 leading-relaxed">
+              <p className="text-xs text-[var(--accent)] leading-relaxed">
                 ✅ Приложение уже установлено и работает напрямую с главного экрана iPhone!
               </p>
             ) : !demoMode && typeof window !== 'undefined' && !window.Telegram?.WebApp?.initData ? (

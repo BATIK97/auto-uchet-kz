@@ -74,7 +74,7 @@ export function applyTelegramThemeColors(scheme: 'dark' | 'light') {
   const tg = getTelegramWebApp();
   if (!tg || !isInsideTelegram()) return;
   try {
-    const bg = scheme === 'light' ? '#F2F4F8' : '#252932';
+    const bg = scheme === 'light' ? '#F2F4F8' : '#232730';
     tg.setHeaderColor?.(bg);
     tg.setBackgroundColor?.(bg);
   } catch {

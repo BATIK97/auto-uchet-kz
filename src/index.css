@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  /* Графитовый тёмный неоморфизм + изумрудно-мятный акцент */
-  --bg-primary: #252932;
-  --bg-card: #2d323d;
+  /* Сдержанный монохром: Графит + Серебро / Белый */
+  --bg-primary: #232730;
+  --bg-card: #2c313c;
   --bg-card-top: #343a47;
-  --bg-card-bottom: #282c36;
-  --bg-elevated: #343b48;
-  --bg-well: #1e222a;
-  --bg-input: #1f232c;
-  --bg-nav: rgba(33, 37, 46, 0.94);
-  --bg-sheet: #272b35;
+  --bg-card-bottom: #272b35;
+  --bg-elevated: #353c4a;
+  --bg-well: #1d2028;
+  --bg-input: #1e222b;
+  --bg-nav: rgba(31, 35, 43, 0.94);
+  --bg-sheet: #262a34;
   --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-highlight: rgba(255, 255, 255, 0.11);
-  --text-primary: #f3f5f9;
+  --border-highlight: rgba(255, 255, 255, 0.13);
+  --text-primary: #f8fafc;
   --text-secondary: #98a2b3;
   --text-muted: #6c7688;
-  --accent: #38d996;
-  --accent-strong: #10b981;
-  --accent-soft: rgba(56, 217, 150, 0.14);
-  --accent-border: rgba(56, 217, 150, 0.45);
+  --accent: #f8fafc;
+  --accent-strong: #cbd5e1;
+  --accent-soft: rgba(248, 250, 252, 0.11);
+  --accent-border: rgba(226, 232, 240, 0.36);
   --shadow-card:
     0 10px 24px -6px rgba(0, 0, 0, 0.44),
     0 2px 6px rgba(0, 0, 0, 0.24),
@@ -29,36 +29,40 @@
     inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   --shadow-icon-btn:
     0 5px 12px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10);
-  --segment-active-bg: linear-gradient(180deg, #434a59 0%, #313743 100%);
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --segment-active-bg: linear-gradient(180deg, #454d5c 0%, #323845 100%);
   --segment-active-text: #ffffff;
-  --segment-active-border: rgba(255, 255, 255, 0.12);
+  --segment-active-border: rgba(255, 255, 255, 0.14);
   --segment-active-shadow:
     0 4px 12px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  --btn-primary-bg: linear-gradient(95deg, #0ea56f 0%, #22c985 52%, #5be4a4 100%);
-  --btn-primary-text: #ffffff;
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --btn-primary-bg: linear-gradient(135deg, #ffffff 0%, #e2e8f0 55%, #cbd5e1 100%);
+  --btn-primary-text: #161922;
+  --btn-primary-text-shadow: none;
   --btn-primary-shadow:
-    0 8px 22px -4px rgba(34, 209, 144, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    0 8px 22px -4px rgba(248, 250, 252, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --hero-bg:
-    radial-gradient(circle at 92% 8%, rgba(56, 217, 150, 0.16), transparent 52%),
-    linear-gradient(145deg, #3c4352 0%, #2e3340 52%, #242832 100%);
-  --hero-border: rgba(255, 255, 255, 0.11);
+    radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.10), transparent 48%),
+    linear-gradient(145deg, #444b5a 0%, #313643 48%, #232731 100%);
+  --hero-border: rgba(255, 255, 255, 0.12);
   --hero-shadow:
     0 16px 32px -8px rgba(0, 0, 0, 0.50),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  --hero-muted: #a3adbe;
-  --hero-subtle: #7f899c;
-  --hero-accent: #38d996;
-  --hero-divider: rgba(255, 255, 255, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --hero-muted: #a6b0c0;
+  --hero-subtle: #808a9c;
+  --hero-accent: #e2e8f0;
+  --hero-divider: rgba(255, 255, 255, 0.09);
   --passport-bg:
-    radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.09), transparent 46%),
-    radial-gradient(circle at 92% 90%, rgba(56, 217, 150, 0.12), transparent 50%),
-    linear-gradient(145deg, #434b5b 0%, #303643 52%, #242933 100%);
-  --bar-bg: linear-gradient(180deg, #63e6ab 0%, #10b981 100%);
-  --chart-line: #38d996;
-  --chart-area: #38d996;
+    radial-gradient(circle at 14% 8%, rgba(255, 255, 255, 0.12), transparent 46%),
+    linear-gradient(145deg, #474f5f 0%, #313744 50%, #232731 100%);
+  --bar-bg: linear-gradient(180deg, #f8fafc 0%, #94a3b8 100%);
+  --chart-line: #e2e8f0;
+  --chart-area: #cbd5e1;
+  --status-ok-text: #cbd5e1;
+  --status-ok-bg: rgba(203, 213, 225, 0.14);
+  --status-ok-bar: #cbd5e1;
   --sheet-shadow: 0 -14px 36px rgba(0, 0, 0, 0.52);
   --nav-shadow: 0 -8px 24px rgba(0, 0, 0, 0.36);
   color-scheme: dark;
@@ -92,6 +96,7 @@ html.light {
   --segment-active-shadow: 0 3px 10px rgba(37, 99, 235, 0.30);
   --btn-primary-bg: linear-gradient(95deg, #2563eb 0%, #3b82f6 100%);
   --btn-primary-text: #ffffff;
+  --btn-primary-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
   --btn-primary-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.35);
   --hero-bg: linear-gradient(135deg, #2563eb 0%, #1d4ed8 52%, #3730a3 100%);
   --hero-border: rgba(255, 255, 255, 0.14);
@@ -102,8 +107,11 @@ html.light {
   --hero-divider: rgba(255, 255, 255, 0.16);
   --passport-bg: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
   --bar-bg: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
-  --chart-line: #10b981;
-  --chart-area: #10b981;
+  --chart-line: #3b82f6;
+  --chart-area: #3b82f6;
+  --status-ok-text: #2563eb;
+  --status-ok-bg: rgba(37, 99, 235, 0.12);
+  --status-ok-bar: #3b82f6;
   --sheet-shadow: 0 -10px 30px rgba(15, 23, 42, 0.12);
   --nav-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
   color-scheme: light;
@@ -158,7 +166,7 @@ body {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-text);
   box-shadow: var(--btn-primary-shadow);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  text-shadow: var(--btn-primary-text-shadow);
 }
 
 .app-pill-accent {

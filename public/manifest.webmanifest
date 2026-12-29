@@ -3,8 +3,8 @@
   "short_name": "АвтоУчёт",
   "description": "Личный учёт расходов на автомобиль (₸, ТО, расход топлива)",
   "display": "standalone",
-  "background_color": "#252932",
-  "theme_color": "#252932",
+  "background_color": "#232730",
+  "theme_color": "#232730",
   "icons": [
     {
       "src": "./icon-192.png",

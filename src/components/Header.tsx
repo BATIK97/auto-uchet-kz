@@ -1,4 +1,4 @@
-import { Car, RefreshCw, Smartphone, Sun, Moon } from 'lucide-react';
+import { RefreshCw, Smartphone, Sun, Moon } from 'lucide-react';
 import { CarProfileMain } from '../types';
 import { formatKm } from '../utils/format';
 
@@ -29,9 +29,11 @@ export function Header({
     <header className="sticky top-0 z-30 backdrop-blur-xl bg-[var(--bg-primary)]/90 border-b border-[var(--border-subtle)] px-4 safe-header-pt pb-2.5">
       <div className="max-w-lg mx-auto flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-blue-600/20 text-blue-500 flex items-center justify-center shrink-0">
-            <Car className="w-5 h-5" />
-          </div>
+          <img
+            src="./apple-touch-icon.png?v=2"
+            alt="Chery Tiggo 7"
+            className="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0"
+          />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h1 className="text-[15px] font-semibold truncate leading-tight">{title}</h1>

@@ -30,7 +30,7 @@ export function Header({
       <div className="max-w-lg mx-auto flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <img
-            src="./apple-touch-icon.png?v=2"
+            src="./apple-touch-icon.png?v=3"
             alt="Chery Tiggo 7"
             className="w-9 h-9 rounded-full object-cover ring-2 ring-[var(--border-highlight)] shadow-md shrink-0"
           />

@@ -86,8 +86,8 @@ export function MaintenanceItemModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs">
-      <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto bg-[var(--bg-card)] rounded-t-3xl sm:rounded-3xl border-t sm:border border-[var(--border-subtle)] p-4 safe-modal-pb sheet-enter">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs overscroll-none touch-none">
+      <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto overscroll-contain touch-pan-y bg-[var(--bg-card)] rounded-t-3xl sm:rounded-3xl border-t sm:border border-[var(--border-subtle)] p-4 safe-modal-pb sheet-enter">
         <div className="flex items-center justify-between gap-2 mb-3">
           <h2 className="text-base font-bold">{editingItem ? 'Редактировать регламент' : 'Новый пункт ТО / документа'}</h2>
           <button type="button" onClick={onClose} className="w-8 h-8 rounded-xl bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--text-secondary)]">
@@ -113,33 +113,38 @@ export function MaintenanceItemModal({
           </label>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <label className="block space-y-1">
+            <label className="block min-w-0 space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Интервал (км, 0 = нет)</span>
               <input type="number" inputMode="numeric" value={intervalKm} onChange={(e) => setIntervalKm(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
             </label>
-            <label className="block space-y-1">
+            <label className="block min-w-0 space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Интервал (мес, 0 = нет)</span>
               <input type="number" inputMode="numeric" value={intervalMonths} onChange={(e) => setIntervalMonths(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
             </label>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <label className="block space-y-1">
+            <label className="block min-w-0 space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Последний пробег (км)</span>
               <input type="number" inputMode="numeric" value={lastKm} onChange={(e) => setLastKm(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
             </label>
-            <label className="block space-y-1">
+            <label className="block min-w-0 space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Последняя дата</span>
-              <input type="date" value={lastDate} onChange={(e) => setLastDate(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+              <input
+                type="date"
+                value={lastDate}
+                onChange={(e) => setLastDate(e.target.value)}
+                className="w-full min-w-0 max-w-full appearance-none app-input rounded-xl px-3 py-2 text-sm tabular-nums"
+              />
             </label>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <label className="block space-y-1">
+            <label className="block min-w-0 space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Предупреждать за (км)</span>
               <input type="number" inputMode="numeric" value={warnKm} onChange={(e) => setWarnKm(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
             </label>
-            <label className="block space-y-1">
+            <label className="block min-w-0 space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Предупреждать за (дн)</span>
               <input type="number" inputMode="numeric" value={warnDays} onChange={(e) => setWarnDays(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
             </label>

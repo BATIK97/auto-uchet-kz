@@ -70,8 +70,8 @@ export function CompleteMaintenanceModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs">
-      <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto bg-[var(--bg-card)] rounded-t-3xl sm:rounded-3xl border-t sm:border border-[var(--border-subtle)] p-4 safe-modal-pb sheet-enter">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs overscroll-none touch-none">
+      <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto overscroll-contain touch-pan-y bg-[var(--bg-card)] rounded-t-3xl sm:rounded-3xl border-t sm:border border-[var(--border-subtle)] p-4 safe-modal-pb sheet-enter">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 min-w-0">
             <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
@@ -84,11 +84,16 @@ export function CompleteMaintenanceModal({
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
-            <label className="block space-y-1">
+            <label className="block min-w-0 space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Дата выполнения</span>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full min-w-0 max-w-full appearance-none app-input rounded-xl px-3 py-2 text-sm tabular-nums"
+              />
             </label>
-            <label className="block space-y-1">
+            <label className="block min-w-0 space-y-1">
               <span className="text-[11px] text-[var(--text-secondary)]">Пробег (км)</span>
               <input type="number" inputMode="numeric" value={odometer} onChange={(e) => setOdometer(e.target.value)} placeholder="145600" className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
             </label>

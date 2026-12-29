@@ -225,7 +225,7 @@ export function CarProfileTab({
             <input type="number" inputMode="numeric" value={main.odometer || ''} onChange={(e) => updateMainField('odometer', Math.max(0, Number(e.target.value) || 0))} placeholder="145000" className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
           </Field>
           <Field label="Дата покупки">
-            <input type="date" value={main.purchaseDate} onChange={(e) => updateMainField('purchaseDate', e.target.value)} className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+            <input type="date" value={main.purchaseDate} onChange={(e) => updateMainField('purchaseDate', e.target.value)} className="w-full min-w-0 max-w-full appearance-none app-input rounded-xl px-3 py-2 text-sm tabular-nums" />
           </Field>
         </div>
 
@@ -461,7 +461,7 @@ export function CarProfileTab({
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block space-y-1">
+    <label className="block min-w-0 space-y-1">
       <span className="text-[11px] font-medium text-[var(--text-secondary)]">{label}</span>
       {children}
     </label>

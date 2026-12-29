@@ -59,6 +59,37 @@ export default function App() {
     if (meta) meta.setAttribute('content', bg);
   }, [theme]);
 
+  useEffect(() => {
+    const anyModalOpen =
+      expenseModalOpen || Boolean(completingItem) || mntModalOpen || homeHintOpen;
+    if (!anyModalOpen) return;
+
+    const scrollY = window.scrollY;
+    const html = document.documentElement;
+    const body = document.body;
+
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    body.style.touchAction = 'none';
+
+    return () => {
+      html.style.overflow = '';
+      body.style.overflow = '';
+      body.style.position = '';
+      body.style.top = '';
+      body.style.left = '';
+      body.style.right = '';
+      body.style.width = '';
+      body.style.touchAction = '';
+      window.scrollTo(0, scrollY);
+    };
+  }, [expenseModalOpen, completingItem, mntModalOpen, homeHintOpen]);
+
   const syncFromServer = useCallback(
     async (silent = false) => {
       const demo = isDemoMode();
@@ -343,7 +374,7 @@ export default function App() {
 
       {homeHintOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs p-4 overscroll-none touch-none"
           onClick={() => setHomeHintOpen(false)}
         >
           <div

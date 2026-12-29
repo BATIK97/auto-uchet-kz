@@ -14,6 +14,7 @@ interface TgWebApp {
   ready: () => void;
   expand: () => void;
   close: () => void;
+  disableVerticalSwipes?: () => void;
   openLink?: (url: string) => void;
   setHeaderColor?: (color: string) => void;
   setBackgroundColor?: (color: string) => void;
@@ -91,6 +92,7 @@ export function initTelegramApp(): 'dark' | 'light' {
     try {
       tg.ready();
       tg.expand();
+      tg.disableVerticalSwipes?.();
       const scheme = saved ?? (tg.colorScheme === 'light' ? 'light' : 'dark');
       applyTelegramThemeColors(scheme);
       return scheme;

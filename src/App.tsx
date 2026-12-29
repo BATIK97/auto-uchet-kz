@@ -8,6 +8,7 @@ import { Header } from './components/Header';
 import { HistoryTab } from './components/HistoryTab';
 import { MaintenanceItemModal } from './components/MaintenanceItemModal';
 import { MaintenanceTab } from './components/MaintenanceTab';
+import { PullToRefresh } from './components/PullToRefresh';
 import { DEFAULT_FUEL_TYPE } from './constants/categories';
 import { api, isDemoMode, isStandalonePwa, loadCachedState } from './services/api';
 import { createDemoState } from './services/mockData';
@@ -72,9 +73,10 @@ export default function App() {
     applyTelegramThemeColors(theme);
   }, [theme]);
 
+  const anyModalOpen =
+    expenseModalOpen || Boolean(completingItem) || mntModalOpen || homeHintOpen;
+
   useEffect(() => {
-    const anyModalOpen =
-      expenseModalOpen || Boolean(completingItem) || mntModalOpen || homeHintOpen;
     if (!anyModalOpen) return;
 
     const scrollY = window.scrollY;
@@ -101,7 +103,7 @@ export default function App() {
       body.style.touchAction = '';
       window.scrollTo(0, scrollY);
     };
-  }, [expenseModalOpen, completingItem, mntModalOpen, homeHintOpen]);
+  }, [anyModalOpen]);
 
   const syncFromServer = useCallback(
     async (silent = false) => {
@@ -310,14 +312,20 @@ export default function App() {
 
       <main className="max-w-lg mx-auto px-4 pt-3.5 safe-pb">
         {activeTab === 'dashboard' && (
-          <DashboardTab
-            expenses={state.expenses}
-            maintenance={state.maintenance}
-            currentOdometer={state.carProfile.main.odometer || 0}
-            onQuickAdd={(cat, scanQr) => openAddExpense(cat || 'fuel', Boolean(scanQr))}
-            onOpenMaintenance={() => setActiveTab('maintenance')}
-            onSelectExpense={openEditExpense}
-          />
+          <PullToRefresh
+            enabled={!anyModalOpen}
+            refreshing={syncing}
+            onRefresh={() => syncFromServer(false)}
+          >
+            <DashboardTab
+              expenses={state.expenses}
+              maintenance={state.maintenance}
+              currentOdometer={state.carProfile.main.odometer || 0}
+              onQuickAdd={(cat, scanQr) => openAddExpense(cat || 'fuel', Boolean(scanQr))}
+              onOpenMaintenance={() => setActiveTab('maintenance')}
+              onSelectExpense={openEditExpense}
+            />
+          </PullToRefresh>
         )}
 
         {activeTab === 'history' && (

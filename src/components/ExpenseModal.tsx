@@ -64,7 +64,8 @@ export function ExpenseModal({
   const [vendor, setVendor] = useState('');
   const [fuelType, setFuelType] = useState(defaultFuelType);
   const [liters, setLiters] = useState('');
-  const [activePrice, setActivePrice] = useState(defaultFuelPrice);
+  const [pricePerLiter, setPricePerLiter] = useState(String(defaultFuelPrice || 316));
+  const [lastDriver, setLastDriver] = useState<FuelField>('amount');
   const [autoField, setAutoField] = useState<FuelField | null>(null);
   const [fullTank, setFullTank] = useState(true);
   const [comment, setComment] = useState('');
@@ -94,7 +95,10 @@ export function ExpenseModal({
       setVendor(editingExpense.vendor || '');
       setFuelType(editingExpense.fuelType || defaultFuelType || DEFAULT_FUEL_TYPE);
       setLiters(editingExpense.liters ? String(editingExpense.liters) : '');
-      setActivePrice(editingExpense.pricePerLiter > 0 ? editingExpense.pricePerLiter : defaultFuelPrice);
+      setPricePerLiter(
+        String(editingExpense.pricePerLiter > 0 ? editingExpense.pricePerLiter : defaultFuelPrice || 316)
+      );
+      setLastDriver('amount');
       setAutoField(null);
       setFullTank(Boolean(editingExpense.fullTank));
       setComment(editingExpense.comment || '');
@@ -109,7 +113,8 @@ export function ExpenseModal({
       setVendor('');
       setFuelType(defaultFuelType || DEFAULT_FUEL_TYPE);
       setLiters('');
-      setActivePrice(defaultFuelPrice > 0 ? defaultFuelPrice : 316);
+      setPricePerLiter(String(defaultFuelPrice > 0 ? defaultFuelPrice : 316));
+      setLastDriver('amount');
       setAutoField(null);
       setFullTank(true);
       setComment('');
@@ -130,10 +135,13 @@ export function ExpenseModal({
     }
 
     const numVal = parsePosNum(rawVal);
+    const p = parsePosNum(pricePerLiter);
+    setLastDriver(field);
+
     if (field === 'amount') {
       setAmount(rawVal);
-      if (numVal > 0 && activePrice > 0) {
-        setLiters(formatCalcNum(numVal / activePrice, 2));
+      if (numVal > 0 && p > 0) {
+        setLiters(formatCalcNum(numVal / p, 2));
         setAutoField('liters');
       } else {
         setLiters('');
@@ -141,11 +149,37 @@ export function ExpenseModal({
       }
     } else {
       setLiters(rawVal);
-      if (numVal > 0 && activePrice > 0) {
-        setAmount(formatCalcNum(numVal * activePrice, 0));
+      if (numVal > 0 && p > 0) {
+        setAmount(formatCalcNum(numVal * p, 0));
         setAutoField('amount');
       } else {
         setAmount('');
+        setAutoField(null);
+      }
+    }
+  };
+
+  const handlePricePerLiterChange = (rawVal: string) => {
+    setPricePerLiter(rawVal);
+    if (category !== 'fuel') return;
+    const p = parsePosNum(rawVal);
+
+    if (lastDriver === 'liters') {
+      const l = parsePosNum(liters);
+      if (l > 0 && p > 0) {
+        setAmount(formatCalcNum(l * p, 0));
+        setAutoField('amount');
+      } else if (autoField === 'amount') {
+        setAmount('');
+        setAutoField(null);
+      }
+    } else {
+      const a = parsePosNum(amount);
+      if (a > 0 && p > 0) {
+        setLiters(formatCalcNum(a / p, 2));
+        setAutoField('liters');
+      } else if (autoField === 'liters') {
+        setLiters('');
         setAutoField(null);
       }
     }
@@ -198,7 +232,7 @@ export function ExpenseModal({
         vendor: vendor.trim(),
         fuelType: category === 'fuel' ? fuelType : '',
         liters: category === 'fuel' ? Math.max(0, parseFloat(liters) || 0) : 0,
-        pricePerLiter: category === 'fuel' ? Math.max(0, activePrice || 0) : 0,
+        pricePerLiter: category === 'fuel' ? Math.max(0, parsePosNum(pricePerLiter)) : 0,
         fullTank: category === 'fuel' ? fullTank : false,
         comment: comment.trim(),
         receiptUrl: receiptUrl.trim(),
@@ -331,34 +365,49 @@ export function ExpenseModal({
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-blue-400">
                   <Fuel className="w-3.5 h-3.5" />
-                  {fuelType || DEFAULT_FUEL_TYPE} • {activePrice} ₸/л
+                  Топливо: {fuelType || DEFAULT_FUEL_TYPE}
                 </span>
                 <span className="text-[10px] text-[var(--text-secondary)]">
-                  цена в настройках «Авто»
+                  при смене цена запомнится
                 </span>
               </div>
 
-              <label className="block space-y-1">
-                <span className="text-[11px] text-[var(--text-secondary)] flex items-center justify-between gap-1">
-                  <span>Литры (л)</span>
-                  {autoField === 'liters' && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 font-semibold">
-                      авто
-                    </span>
-                  )}
-                </span>
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  step="0.01"
-                  value={liters}
-                  onChange={(e) => handleFuelFieldChange('liters', e.target.value)}
-                  placeholder="Посчитаются автоматически от суммы"
-                  className={`w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums ${
-                    autoField === 'liters' ? 'border-blue-500/45' : ''
-                  }`}
-                />
-              </label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <label className="block space-y-1">
+                  <span className="text-[11px] text-[var(--text-secondary)]">Цена за литр (₸)</span>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step="0.5"
+                    value={pricePerLiter}
+                    onChange={(e) => handlePricePerLiterChange(e.target.value)}
+                    placeholder="316"
+                    className="w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] text-[var(--text-secondary)] flex items-center justify-between gap-1">
+                    <span>Литры (л)</span>
+                    {autoField === 'liters' && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 font-semibold">
+                        авто
+                      </span>
+                    )}
+                  </span>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    value={liters}
+                    onChange={(e) => handleFuelFieldChange('liters', e.target.value)}
+                    placeholder="авто"
+                    className={`w-full app-input rounded-xl px-3 py-2 text-sm tabular-nums ${
+                      autoField === 'liters' ? 'border-blue-500/45' : ''
+                    }`}
+                  />
+                </label>
+              </div>
 
               <label className="flex items-center justify-between gap-2 cursor-pointer pt-0.5">
                 <div>

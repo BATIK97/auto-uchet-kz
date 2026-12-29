@@ -249,10 +249,15 @@ export const api = {
       const newItem: Expense = { ...expense, id: 'exp_' + Date.now(), consumption: 0, createdAt: new Date().toISOString() };
       const expenses = recomputeDemoFuel([newItem, ...state.expenses]);
       const nextOdo = Math.max(state.carProfile.main.odometer, expense.odometer || 0);
+      const nextPrice =
+        expense.category === 'fuel' && expense.pricePerLiter > 0
+          ? expense.pricePerLiter
+          : state.settings.defaultFuelPrice;
       const nextState: AppState = {
         ...state,
         expenses,
         carProfile: { ...state.carProfile, main: { ...state.carProfile.main, odometer: nextOdo } },
+        settings: { ...state.settings, defaultFuelPrice: nextPrice },
       };
       saveCachedState(nextState);
       return nextState;

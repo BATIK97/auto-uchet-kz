@@ -1,0 +1,343 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BottomNav } from './components/BottomNav';
+import { CarProfileTab } from './components/CarProfileTab';
+import { CompleteMaintenanceModal } from './components/CompleteMaintenanceModal';
+import { DashboardTab } from './components/DashboardTab';
+import { ExpenseModal } from './components/ExpenseModal';
+import { Header } from './components/Header';
+import { HistoryTab } from './components/HistoryTab';
+import { MaintenanceItemModal } from './components/MaintenanceItemModal';
+import { MaintenanceTab } from './components/MaintenanceTab';
+import { DEFAULT_FUEL_TYPE } from './constants/categories';
+import { api, isDemoMode, loadCachedState } from './services/api';
+import { createDemoState } from './services/mockData';
+import { AppSettings, AppState, CarProfile, CategoryId, Expense, MaintenanceItem, TabId } from './types';
+import { evaluateMaintenance } from './utils/format';
+import { initTelegramApp } from './utils/telegram';
+
+export default function App() {
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [activeTab, setActiveTab] = useState<TabId>('dashboard');
+  const [demoMode, setDemoMode] = useState<boolean>(() => isDemoMode());
+  const [state, setState] = useState<AppState>(() => loadCachedState() || createDemoState());
+  const [syncing, setSyncing] = useState<boolean>(false);
+  const [saving, setSaving] = useState<boolean>(false);
+  const [testingReminder, setTestingReminder] = useState<boolean>(false);
+  const [toast, setToast] = useState<{ text: string; type: 'ok' | 'err' } | null>(null);
+
+  const [expenseModalOpen, setExpenseModalOpen] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [initialCategory, setInitialCategory] = useState<CategoryId>('fuel');
+  const [autoScanQr, setAutoScanQr] = useState(false);
+
+  const [completingItem, setCompletingItem] = useState<MaintenanceItem | null>(null);
+  const [editingMnt, setEditingMnt] = useState<MaintenanceItem | null>(null);
+  const [mntModalOpen, setMntModalOpen] = useState(false);
+
+  const showToast = useCallback((text: string, type: 'ok' | 'err' = 'ok') => {
+    setToast({ text, type });
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3200);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  useEffect(() => {
+    const scheme = initTelegramApp();
+    setTheme(scheme);
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'light') root.classList.add('light');
+    else root.classList.remove('light');
+  }, [theme]);
+
+  const syncFromServer = useCallback(
+    async (silent = false) => {
+      const demo = isDemoMode();
+      setDemoMode(demo);
+      setSyncing(true);
+      try {
+        const next = await api.getState();
+        setState(next);
+        if (!silent && !demo) showToast('Синхронизировано с Google Таблицей');
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Ошибка загрузки данных', 'err');
+      } finally {
+        setSyncing(false);
+      }
+    },
+    [showToast]
+  );
+
+  useEffect(() => {
+    syncFromServer(true);
+  }, [syncFromServer]);
+
+  const urgentMaintenanceCount = useMemo(() => {
+    const odo = state.carProfile.main.odometer || 0;
+    return state.maintenance.filter((m) => {
+      if (!m.active) return false;
+      const ev = evaluateMaintenance(m, odo);
+      return ev.status === 'overdue' || ev.status === 'warning';
+    }).length;
+  }, [state.maintenance, state.carProfile.main.odometer]);
+
+  const openAddExpense = (cat: CategoryId = 'fuel', scanQr = false) => {
+    setEditingExpense(null);
+    setInitialCategory(cat);
+    setAutoScanQr(scanQr);
+    setExpenseModalOpen(true);
+  };
+
+  const openEditExpense = (expense: Expense) => {
+    setEditingExpense(expense);
+    setInitialCategory(expense.category);
+    setAutoScanQr(false);
+    setExpenseModalOpen(true);
+  };
+
+  const handleSaveExpense = async (data: Omit<Expense, 'id' | 'consumption' | 'createdAt'>, id?: string) => {
+    setSaving(true);
+    try {
+      const next = id
+        ? await api.updateExpense({
+            ...data,
+            id,
+            consumption: editingExpense?.consumption || 0,
+            createdAt: editingExpense?.createdAt || new Date().toISOString(),
+          })
+        : await api.addExpense(data);
+      setState(next);
+      setExpenseModalOpen(false);
+      showToast(id ? 'Расход обновлён' : 'Расход сохранён');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Не удалось сохранить', 'err');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteExpense = async (id: string) => {
+    setSaving(true);
+    try {
+      const next = await api.deleteExpense(id);
+      setState(next);
+      setExpenseModalOpen(false);
+      showToast('Запись удалена');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Ошибка удаления', 'err');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCompleteMaintenance = async (payload: {
+    id: string;
+    odometer: number;
+    date: string;
+    partSpec?: string;
+    createExpense: boolean;
+    amount?: number;
+    vendor?: string;
+    partNumber?: string;
+    comment?: string;
+  }) => {
+    setSaving(true);
+    try {
+      const next = await api.completeMaintenance(payload);
+      setState(next);
+      setCompletingItem(null);
+      showToast('Регламент ТО обновлён');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Ошибка обновления ТО', 'err');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveMaintenanceItem = async (item: Partial<MaintenanceItem>) => {
+    setSaving(true);
+    try {
+      const next = await api.saveMaintenanceItem(item);
+      setState(next);
+      setMntModalOpen(false);
+      showToast('Пункт регламента сохранён');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Ошибка сохранения ТО', 'err');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteMaintenanceItem = async (id: string) => {
+    setSaving(true);
+    try {
+      const next = await api.deleteMaintenanceItem(id);
+      setState(next);
+      setMntModalOpen(false);
+      showToast('Пункт регламента удалён');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Ошибка удаления', 'err');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveProfile = async (carProfile: CarProfile) => {
+    setSaving(true);
+    try {
+      const next = await api.saveCarProfile(carProfile);
+      setState(next);
+      showToast('Паспорт авто сохранён');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Ошибка сохранения паспорта', 'err');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveSettings = async (patch: Partial<AppSettings>) => {
+    setSaving(true);
+    try {
+      const next = await api.saveSettings(patch);
+      setState(next);
+      showToast('Настройки сохранены');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Ошибка сохранения настроек', 'err');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleTestReminder = async () => {
+    setTestingReminder(true);
+    try {
+      await api.testReminder();
+      showToast('Тестовое напоминание отправлено в чат бота');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Ошибка отправки', 'err');
+    } finally {
+      setTestingReminder(false);
+    }
+  };
+
+  const defaultFuel = state.carProfile.main.fuelType || state.settings.defaultFuelType || DEFAULT_FUEL_TYPE;
+  const carTitle = [state.carProfile.main.brand, state.carProfile.main.model].filter(Boolean).join(' ');
+
+  return (
+    <div className="min-h-dvh bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      <Header
+        car={state.carProfile.main}
+        syncing={syncing}
+        demoMode={demoMode}
+        theme={theme}
+        onRefresh={() => syncFromServer(false)}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      />
+
+      <main className="max-w-lg mx-auto px-4 pt-3.5 safe-pb">
+        {activeTab === 'dashboard' && (
+          <DashboardTab
+            expenses={state.expenses}
+            maintenance={state.maintenance}
+            currentOdometer={state.carProfile.main.odometer || 0}
+            onQuickAdd={(cat, scanQr) => openAddExpense(cat || 'fuel', Boolean(scanQr))}
+            onOpenMaintenance={() => setActiveTab('maintenance')}
+            onSelectExpense={openEditExpense}
+          />
+        )}
+
+        {activeTab === 'history' && (
+          <HistoryTab
+            expenses={state.expenses}
+            carName={carTitle || 'auto'}
+            onSelectExpense={openEditExpense}
+          />
+        )}
+
+        {activeTab === 'maintenance' && (
+          <MaintenanceTab
+            items={state.maintenance}
+            currentOdometer={state.carProfile.main.odometer || 0}
+            demoMode={demoMode}
+            onComplete={(item) => setCompletingItem(item)}
+            onEdit={(item) => {
+              setEditingMnt(item);
+              setMntModalOpen(true);
+            }}
+            onAdd={() => {
+              setEditingMnt(null);
+              setMntModalOpen(true);
+            }}
+            onTestReminder={handleTestReminder}
+            testingReminder={testingReminder}
+          />
+        )}
+
+        {activeTab === 'car' && (
+          <CarProfileTab
+            profile={state.carProfile}
+            settings={state.settings}
+            demoMode={demoMode}
+            saving={saving}
+            onSaveProfile={handleSaveProfile}
+            onSaveSettings={handleSaveSettings}
+            onApiUrlChanged={() => syncFromServer(false)}
+          />
+        )}
+      </main>
+
+      <BottomNav
+        activeTab={activeTab}
+        urgentMaintenanceCount={urgentMaintenanceCount}
+        onSelectTab={setActiveTab}
+        onAddExpense={() => openAddExpense('fuel', false)}
+      />
+
+      <ExpenseModal
+        open={expenseModalOpen}
+        editingExpense={editingExpense}
+        initialCategory={initialCategory}
+        autoScanQr={autoScanQr}
+        defaultFuelType={defaultFuel}
+        lastOdometer={state.carProfile.main.odometer || 0}
+        saving={saving}
+        onClose={() => setExpenseModalOpen(false)}
+        onSave={handleSaveExpense}
+        onDelete={handleDeleteExpense}
+      />
+
+      <CompleteMaintenanceModal
+        item={completingItem}
+        currentOdometer={state.carProfile.main.odometer || 0}
+        saving={saving}
+        onClose={() => setCompletingItem(null)}
+        onSubmit={handleCompleteMaintenance}
+      />
+
+      <MaintenanceItemModal
+        open={mntModalOpen}
+        editingItem={editingMnt}
+        currentOdometer={state.carProfile.main.odometer || 0}
+        saving={saving}
+        onClose={() => setMntModalOpen(false)}
+        onSave={handleSaveMaintenanceItem}
+        onDelete={handleDeleteMaintenanceItem}
+      />
+
+      {toast && (
+        <div
+          className={`fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-xl max-w-[90vw] text-center ${
+            toast.type === 'err' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white border border-slate-700'
+          }`}
+        >
+          {toast.text}
+        </div>
+      )}
+    </div>
+  );
+}

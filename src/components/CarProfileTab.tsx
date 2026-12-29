@@ -36,7 +36,7 @@ export function CarProfileTab({
   const [main, setMain] = useState(profile.main);
   const [specs, setSpecs] = useState<CarSpecItem[]>(profile.specs);
   const [dirty, setDirty] = useState(false);
-  const [copiedVin, setCopiedVin] = useState(false);
+  const [copiedField, setCopiedField] = useState<'vin' | 'vinCn' | null>(null);
   const [newSpecLabel, setNewSpecLabel] = useState('');
   const [newSpecValue, setNewSpecValue] = useState('');
   const [showPresets, setShowPresets] = useState(false);
@@ -95,13 +95,13 @@ export function CarProfileTab({
     setDirty(false);
   };
 
-  const handleCopyVin = async () => {
-    if (!main.vin) return;
+  const handleCopyVin = async (field: 'vin' | 'vinCn', value: string) => {
+    if (!value) return;
     try {
-      await navigator.clipboard.writeText(main.vin);
+      await navigator.clipboard.writeText(value);
       hapticNotify('success');
-      setCopiedVin(true);
-      setTimeout(() => setCopiedVin(false), 1800);
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 1800);
     } catch {
       // ignore
     }
@@ -148,18 +148,35 @@ export function CarProfileTab({
           )}
         </div>
 
-        {main.vin && (
-          <button
-            type="button"
-            onClick={handleCopyVin}
-            className="mt-3 w-full bg-white/8 hover:bg-white/12 rounded-xl px-3 py-2 flex items-center justify-between text-xs font-mono transition"
-          >
-            <span className="truncate text-slate-200">VIN: {main.vin}</span>
-            <span className="flex items-center gap-1 text-blue-300 shrink-0 ml-2 font-sans">
-              {copiedVin ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              {copiedVin ? 'Скопировано' : 'Копировать'}
-            </span>
-          </button>
+        {(main.vin || main.vinCn) && (
+          <div className="mt-3 space-y-1.5">
+            {main.vin && (
+              <button
+                type="button"
+                onClick={() => handleCopyVin('vin', main.vin)}
+                className="w-full bg-white/8 hover:bg-white/12 rounded-xl px-3 py-2 flex items-center justify-between text-xs font-mono transition"
+              >
+                <span className="truncate text-slate-200">VIN KZ: {main.vin}</span>
+                <span className="flex items-center gap-1 text-blue-300 shrink-0 ml-2 font-sans">
+                  {copiedField === 'vin' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedField === 'vin' ? 'Скопировано' : 'Копировать'}
+                </span>
+              </button>
+            )}
+            {main.vinCn && (
+              <button
+                type="button"
+                onClick={() => handleCopyVin('vinCn', main.vinCn)}
+                className="w-full bg-white/8 hover:bg-white/12 rounded-xl px-3 py-2 flex items-center justify-between text-xs font-mono transition"
+              >
+                <span className="truncate text-slate-200">VIN CN: {main.vinCn}</span>
+                <span className="flex items-center gap-1 text-blue-300 shrink-0 ml-2 font-sans">
+                  {copiedField === 'vinCn' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedField === 'vinCn' ? 'Скопировано' : 'Копировать'}
+                </span>
+              </button>
+            )}
+          </div>
         )}
       </section>
 
@@ -184,8 +201,24 @@ export function CarProfileTab({
           </Field>
         </div>
 
-        <Field label="VIN-код">
-          <input type="text" value={main.vin} onChange={(e) => updateMainField('vin', e.target.value.toUpperCase())} placeholder="17 символов (для подбора запчастей)" className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono" />
+        <Field label="VIN (Казахстан)">
+          <input
+            type="text"
+            value={main.vin || ''}
+            onChange={(e) => updateMainField('vin', e.target.value.toUpperCase())}
+            placeholder="Для СРТС, ОГПО, налогов"
+            className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono"
+          />
+        </Field>
+
+        <Field label="VIN (Китай)">
+          <input
+            type="text"
+            value={main.vinCn || ''}
+            onChange={(e) => updateMainField('vinCn', e.target.value.toUpperCase())}
+            placeholder="LVV... (заводской для запчастей)"
+            className="w-full app-input rounded-xl px-3 py-2 text-sm uppercase font-mono"
+          />
         </Field>
 
         <div className="grid grid-cols-2 gap-2.5">

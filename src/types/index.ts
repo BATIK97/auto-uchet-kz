@@ -52,6 +52,7 @@ export interface CarProfileMain {
   year: string;
   plate: string;
   vin: string;
+  vinCn: string;
   engine: string;
   transmission: string;
   fuelType: string;

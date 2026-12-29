@@ -273,6 +273,7 @@ export function createDemoState(): AppState {
         year: '2019',
         plate: '123 ABC 02',
         vin: '',
+        vinCn: '',
         engine: '2.5 л бензин',
         transmission: 'АКПП',
         fuelType: 'АИ-95',

@@ -12,12 +12,40 @@ export type CategoryId =
 
 export type FuelType = 'АИ-95' | 'АИ-92' | 'АИ-98' | 'ДТ' | 'Газ';
 
+export interface ReceiptItem {
+  name: string;
+  quantity: number;
+  price: number;
+  sum: number;
+  barcode?: string;
+}
+
+export interface FuelReceiptMatch {
+  isFuel: boolean;
+  fuelType: string;
+  liters: number;
+  pricePerLiter: number;
+  fuelSum: number;
+  itemName: string;
+}
+
+export interface ReceiptFetchResult {
+  available: boolean;
+  provider?: string;
+  merchantName?: string;
+  date?: string;
+  totalSum?: number;
+  items: ReceiptItem[];
+  fuel?: FuelReceiptMatch;
+  reason?: string;
+}
+
 export interface Expense {
   id: string;
-  date: string;
+  date: string; // YYYY-MM-DD
   category: CategoryId;
-  amount: number;
-  odometer: number;
+  amount: number; // KZT
+  odometer: number; // km
   title: string;
   partNumber: string;
   vendor: string;
@@ -25,9 +53,10 @@ export interface Expense {
   liters: number;
   pricePerLiter: number;
   fullTank: boolean;
-  consumption: number;
+  consumption: number; // L/100km
   comment: string;
   receiptUrl: string;
+  receiptItemsCount?: number;
   createdAt: string;
 }
 
@@ -38,7 +67,7 @@ export interface MaintenanceItem {
   intervalKm: number;
   intervalMonths: number;
   lastKm: number;
-  lastDate: string;
+  lastDate: string; // YYYY-MM-DD
   warnKm: number;
   warnDays: number;
   partSpec: string;
@@ -99,5 +128,5 @@ export interface MaintenanceEval {
   remDays: number | null;
   nextKm: number | null;
   nextDate: string | null;
-  progress: number;
+  progress: number; // 0..100 (% использованного ресурса)
 }

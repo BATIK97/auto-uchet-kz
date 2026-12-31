@@ -222,18 +222,27 @@ export function HistoryTab({ expenses, carName, onSelectExpense }: HistoryTabPro
                             </p>
                           )}
 
-                          {e.receiptUrl && (
-                            <button
-                              type="button"
-                              onClick={(ev) => {
-                                ev.stopPropagation();
-                                openExternalUrl(e.receiptUrl);
-                              }}
-                              className="inline-flex items-center gap-1 mt-1.5 text-[11px] font-medium text-[var(--accent)] hover:underline"
-                            >
-                              <ExternalLink className="w-3 h-3" />
-                              Электронный чек ОФД
-                            </button>
+                          {(e.receiptUrl || (e.receiptItemsCount && e.receiptItemsCount > 0)) && (
+                            <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                              {e.receiptUrl && (
+                                <button
+                                  type="button"
+                                  onClick={(ev) => {
+                                    ev.stopPropagation();
+                                    openExternalUrl(e.receiptUrl);
+                                  }}
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)] hover:underline"
+                                >
+                                  <ExternalLink className="w-3 h-3" />
+                                  Электронный чек ОФД
+                                </button>
+                              )}
+                              {e.receiptItemsCount && e.receiptItemsCount > 0 ? (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded-md app-well text-[var(--text-secondary)] tabular-nums">
+                                  {e.receiptItemsCount} поз.
+                                </span>
+                              ) : null}
+                            </div>
                           )}
                         </div>
                       </div>

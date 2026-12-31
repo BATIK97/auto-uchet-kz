@@ -1,9 +1,26 @@
 import { useEffect, useState } from 'react';
-import { Check, ExternalLink, Fuel, QrCode, Trash2, X } from 'lucide-react';
-import { CATEGORIES, DEFAULT_FUEL_TYPE } from '../constants/categories';
-import { CategoryId, Expense } from '../types';
-import { formatKm, getTodayISO } from '../utils/format';
-import { parseKazakhstanReceiptQR } from '../utils/qrParser';
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  ExternalLink,
+  Fuel,
+  Loader2,
+  QrCode,
+  ReceiptText,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { CATEGORIES, CATEGORY_MAP, DEFAULT_FUEL_TYPE } from '../constants/categories';
+import { api } from '../services/api';
+import { CategoryId, Expense, ReceiptItem } from '../types';
+import { formatDateRu, formatKm, formatNumber, formatTenge, getTodayISO } from '../utils/format';
+import {
+  downloadReceiptTextFile,
+  extractFuelFromReceiptItems,
+  parseKazakhstanReceiptQR,
+} from '../utils/qrParser';
 import {
   canUseNativeQrScanner,
   hapticImpact,
@@ -35,10 +52,15 @@ interface ExpenseModalProps {
   autoScanQr?: boolean;
   defaultFuelType?: string;
   defaultFuelPrice?: number;
+  carName?: string;
   lastOdometer: number;
   saving: boolean;
   onClose: () => void;
-  onSave: (data: Omit<Expense, 'id' | 'consumption' | 'createdAt'>, id?: string) => Promise<void>;
+  onSave: (
+    data: Omit<Expense, 'id' | 'consumption' | 'createdAt'>,
+    id?: string,
+    receiptItems?: ReceiptItem[]
+  ) => Promise<void>;
   onDelete?: (id: string) => Promise<void>;
 }
 
@@ -49,6 +71,7 @@ export function ExpenseModal({
   autoScanQr = false,
   defaultFuelType = DEFAULT_FUEL_TYPE,
   defaultFuelPrice = 316,
+  carName = '',
   lastOdometer,
   saving,
   onClose,
@@ -70,6 +93,11 @@ export function ExpenseModal({
   const [fullTank, setFullTank] = useState(true);
   const [comment, setComment] = useState('');
   const [receiptUrl, setReceiptUrl] = useState('');
+  const [receiptItems, setReceiptItems] = useState<ReceiptItem[]>([]);
+  const [receiptItemsDirty, setReceiptItemsDirty] = useState(false);
+  const [itemsExpanded, setItemsExpanded] = useState(true);
+  const [fetchingReceipt, setFetchingReceipt] = useState(false);
+  const [receiptNote, setReceiptNote] = useState<string | null>(null);
 
   const [showQrPaste, setShowQrPaste] = useState(false);
   const [webScannerOpen, setWebScannerOpen] = useState(false);
@@ -81,9 +109,13 @@ export function ExpenseModal({
     if (!open) return;
     setConfirmDelete(false);
     setQrStatus(null);
+    setReceiptNote(null);
+    setFetchingReceipt(false);
     setShowQrPaste(false);
     setWebScannerOpen(false);
     setQrInput('');
+    setItemsExpanded(true);
+    setReceiptItemsDirty(false);
 
     if (editingExpense) {
       setCategory(editingExpense.category);
@@ -103,6 +135,24 @@ export function ExpenseModal({
       setFullTank(Boolean(editingExpense.fullTank));
       setComment(editingExpense.comment || '');
       setReceiptUrl(editingExpense.receiptUrl || '');
+      setReceiptItems([]);
+
+      if (editingExpense.receiptItemsCount && editingExpense.receiptItemsCount > 0) {
+        let cancelled = false;
+        setFetchingReceipt(true);
+        api
+          .getReceiptItems(editingExpense.id)
+          .then((res) => {
+            if (!cancelled) setReceiptItems(res.items || []);
+          })
+          .catch(() => undefined)
+          .finally(() => {
+            if (!cancelled) setFetchingReceipt(false);
+          });
+        return () => {
+          cancelled = true;
+        };
+      }
     } else {
       setCategory(initialCategory);
       setDate(getTodayISO());
@@ -119,6 +169,7 @@ export function ExpenseModal({
       setFullTank(true);
       setComment('');
       setReceiptUrl('');
+      setReceiptItems([]);
       if (autoScanQr) {
         setTimeout(() => handleScanQr(), 120);
       }
@@ -186,6 +237,94 @@ export function ExpenseModal({
     }
   };
 
+  const fetchItemsFromOfd = async (
+    urlToFetch: string,
+    alreadyHasAmount: boolean,
+    alreadyHasDate: boolean
+  ) => {
+    if (!urlToFetch) return;
+    setFetchingReceipt(true);
+    setReceiptNote(null);
+    try {
+      const details = await api.fetchReceiptDetails(urlToFetch);
+      if (details.merchantName) {
+        setVendor((prev) => (prev.trim() ? prev : details.merchantName || ''));
+      }
+      if (details.date && !alreadyHasDate) {
+        setDate(details.date);
+      }
+
+      const items = Array.isArray(details.items) ? details.items : [];
+      const fuelMatch =
+        (details.fuel && details.fuel.isFuel ? details.fuel : null) ||
+        extractFuelFromReceiptItems(
+          items,
+          details.merchantName || '',
+          defaultFuelType || DEFAULT_FUEL_TYPE
+        );
+
+      if (fuelMatch && fuelMatch.isFuel) {
+        if (!editingExpense) {
+          setCategory('fuel');
+        }
+        if (fuelMatch.fuelType) {
+          setFuelType(fuelMatch.fuelType);
+        }
+        if (fuelMatch.pricePerLiter > 0) {
+          setPricePerLiter(formatCalcNum(fuelMatch.pricePerLiter, 2));
+        }
+        if (fuelMatch.liters > 0) {
+          setLiters(formatCalcNum(fuelMatch.liters, 2));
+        }
+        setLastDriver('amount');
+        setAutoField(null);
+
+        const resolvedSum =
+          details.totalSum && details.totalSum > 0
+            ? details.totalSum
+            : fuelMatch.fuelSum > 0
+              ? fuelMatch.fuelSum
+              : 0;
+        if (resolvedSum > 0 && !alreadyHasAmount) {
+          setAmount(formatCalcNum(resolvedSum, 2));
+        }
+
+        const fuelMeta: string[] = [];
+        if (fuelMatch.fuelType) fuelMeta.push(fuelMatch.fuelType);
+        if (fuelMatch.liters > 0) fuelMeta.push(`${formatNumber(fuelMatch.liters, 2)} л`);
+        if (fuelMatch.pricePerLiter > 0) fuelMeta.push(`${fuelMatch.pricePerLiter} ₸/л`);
+        if (fuelMeta.length > 0) {
+          setQrStatus(`Чек АЗС: ${fuelMeta.join(' · ')}`);
+        }
+      } else {
+        if (details.totalSum && details.totalSum > 0 && !alreadyHasAmount) {
+          setAmount(formatCalcNum(details.totalSum, 2));
+        }
+        if (items.length === 1) {
+          const firstName = items[0].name.slice(0, 64);
+          setTitle((prev) => (prev.trim() ? prev : firstName));
+        }
+      }
+
+      if (items.length > 0) {
+        setReceiptItems(items);
+        setReceiptItemsDirty(true);
+        setItemsExpanded(true);
+        setReceiptNote(null);
+      } else if (details.reason) {
+        setReceiptNote(details.reason);
+      }
+    } catch (err) {
+      setReceiptNote(
+        err instanceof Error
+          ? err.message
+          : 'Не удалось загрузить содержимое чека (сумма, дата и ссылка сохранены)'
+      );
+    } finally {
+      setFetchingReceipt(false);
+    }
+  };
+
   const applyQrString = (raw: string) => {
     const parsed = parseKazakhstanReceiptQR(raw);
     if (!parsed) {
@@ -203,12 +342,37 @@ export function ExpenseModal({
     if (parsed.receiptUrl) {
       setReceiptUrl(parsed.receiptUrl);
     }
+
+    const summaryParts: string[] = [];
+    if (parsed.amount !== null) summaryParts.push(formatTenge(parsed.amount));
+    if (parsed.date) summaryParts.push(formatDateRu(parsed.date));
     setQrStatus(
       `Чек распознан${parsed.ofdHost ? ` (${parsed.ofdHost})` : ''}${
-        parsed.amount ? `: ${parsed.amount} ₸` : ''
+        summaryParts.length > 0 ? `: ${summaryParts.join(' · ')}` : ''
       }`
     );
     setShowQrPaste(false);
+
+    if (parsed.receiptUrl) {
+      fetchItemsFromOfd(parsed.receiptUrl, parsed.amount !== null, Boolean(parsed.date));
+    }
+  };
+
+  const handleDownloadReceiptTxt = () => {
+    if (receiptItems.length === 0) return;
+    hapticImpact('light');
+    const cat = CATEGORY_MAP[category];
+    const numAmount = parseFloat(amount.replace(/\s+/g, '').replace(',', '.')) || 0;
+    downloadReceiptTextFile({
+      carName,
+      date: date || getTodayISO(),
+      vendor: vendor.trim(),
+      title: title.trim() || (category === 'fuel' ? `Заправка ${fuelType}` : ''),
+      categoryLabel: cat ? cat.label : category,
+      totalAmount: numAmount,
+      receiptUrl: receiptUrl.trim(),
+      items: receiptItems,
+    });
   };
 
   const handleScanQr = () => {
@@ -230,6 +394,7 @@ export function ExpenseModal({
     }
 
     hapticImpact('medium');
+    const itemsToSave = !editingExpense || receiptItemsDirty ? receiptItems : undefined;
     await onSave(
       {
         date: date || getTodayISO(),
@@ -246,7 +411,8 @@ export function ExpenseModal({
         comment: comment.trim(),
         receiptUrl: receiptUrl.trim(),
       },
-      editingExpense?.id
+      editingExpense?.id,
+      itemsToSave
     );
     hapticNotify('success');
   };
@@ -555,6 +721,73 @@ export function ExpenseModal({
             />
           </label>
 
+          {fetchingReceipt && (
+            <div className="px-3 py-2 rounded-xl bg-[var(--bg-elevated)] text-xs text-[var(--text-secondary)] flex items-center gap-2">
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent)] shrink-0" />
+              <span>Загружаем содержимое чека с ОФД (литраж, цена, позиции)…</span>
+            </div>
+          )}
+
+          {receiptNote && !fetchingReceipt && receiptItems.length === 0 && (
+            <div className="px-3 py-2 rounded-xl bg-[var(--bg-elevated)] text-[11px] text-[var(--text-secondary)] leading-relaxed">
+              {receiptNote}
+            </div>
+          )}
+
+          {receiptItems.length > 0 && (
+            <div className="rounded-2xl app-card p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setItemsExpanded((v) => !v)}
+                  className="flex items-center gap-1.5 text-xs font-semibold text-left"
+                >
+                  <ReceiptText className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                  <span>Содержимое чека ({receiptItems.length} поз.)</span>
+                  {itemsExpanded ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadReceiptTxt}
+                  className="px-2.5 py-1 rounded-full app-pill-accent text-[11px] font-semibold inline-flex items-center gap-1 active:scale-95 transition shrink-0"
+                  title="Скачать содержимое чека файлом .txt"
+                >
+                  <Download className="w-3 h-3" />
+                  .txt
+                </button>
+              </div>
+
+              {itemsExpanded && (
+                <div className="max-h-36 overflow-y-auto divide-y divide-[var(--border-subtle)] rounded-xl app-well px-2.5 py-1">
+                  {receiptItems.map((it, idx) => (
+                    <div
+                      key={idx}
+                      className="py-1.5 flex items-start justify-between gap-2 text-[11px]"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-medium leading-snug break-words">{it.name}</div>
+                        <div className="text-[10px] text-[var(--text-secondary)] tabular-nums">
+                          {Number.isInteger(it.quantity)
+                            ? it.quantity
+                            : formatNumber(it.quantity, 2)}{' '}
+                          × {formatTenge(it.price)}
+                        </div>
+                      </div>
+                      <div className="font-semibold shrink-0 tabular-nums">
+                        {formatTenge(it.sum)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Ссылка на чек ОФД (если есть) */}
           {receiptUrl && (
             <div className="flex items-center justify-between gap-2 text-xs px-3 py-2 rounded-xl bg-[var(--bg-elevated)]">
@@ -566,13 +799,29 @@ export function ExpenseModal({
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">Чек ОФД прикреплён</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setReceiptUrl('')}
-                className="text-[var(--text-secondary)] hover:text-rose-400 shrink-0"
-              >
-                Убрать
-              </button>
+              <div className="flex items-center gap-2.5 shrink-0">
+                {receiptItems.length === 0 && !fetchingReceipt && (
+                  <button
+                    type="button"
+                    onClick={() => fetchItemsFromOfd(receiptUrl, Boolean(amount), Boolean(date))}
+                    className="text-[11px] font-semibold text-[var(--accent)] hover:underline"
+                  >
+                    Загрузить чек
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReceiptUrl('');
+                    setReceiptItems([]);
+                    setReceiptItemsDirty(true);
+                    setReceiptNote(null);
+                  }}
+                  className="text-[var(--text-secondary)] hover:text-rose-400"
+                >
+                  Убрать
+                </button>
+              </div>
             </div>
           )}
 

@@ -12,7 +12,7 @@ import { PullToRefresh } from './components/PullToRefresh';
 import { DEFAULT_FUEL_TYPE } from './constants/categories';
 import { api, isDemoMode, isStandalonePwa, loadCachedState } from './services/api';
 import { createDemoState } from './services/mockData';
-import { AppSettings, AppState, CarProfile, CategoryId, Expense, MaintenanceItem, TabId } from './types';
+import { AppSettings, AppState, CarProfile, CategoryId, Expense, MaintenanceItem, ReceiptItem, TabId } from './types';
 import { evaluateMaintenance } from './utils/format';
 import {
   applyTelegramThemeColors,
@@ -155,18 +155,22 @@ export default function App() {
 
   const handleSaveExpense = async (
     data: Omit<Expense, 'id' | 'consumption' | 'createdAt'>,
-    id?: string
+    id?: string,
+    receiptItems?: ReceiptItem[]
   ) => {
     setSaving(true);
     try {
       const next = id
-        ? await api.updateExpense({
-            ...data,
-            id,
-            consumption: editingExpense?.consumption || 0,
-            createdAt: editingExpense?.createdAt || new Date().toISOString(),
-          })
-        : await api.addExpense(data);
+        ? await api.updateExpense(
+            {
+              ...data,
+              id,
+              consumption: editingExpense?.consumption || 0,
+              createdAt: editingExpense?.createdAt || new Date().toISOString(),
+            },
+            receiptItems
+          )
+        : await api.addExpense(data, receiptItems);
       setState(next);
       setExpenseModalOpen(false);
       showToast(id ? 'Расход обновлён' : 'Расход сохранён');
@@ -383,6 +387,7 @@ export default function App() {
         autoScanQr={autoScanQr}
         defaultFuelType={defaultFuel}
         defaultFuelPrice={state.settings.defaultFuelPrice || 316}
+        carName={carTitle || 'Авто'}
         lastOdometer={state.carProfile.main.odometer || 0}
         saving={saving}
         onClose={() => setExpenseModalOpen(false)}
